@@ -1,0 +1,30 @@
+# Roadmap & Changelog
+
+## Planned Future Iterations
+
+### Iteration 2 — Media (Images & Files)
+- Local file storage directory (`DATA_DIR/uploads` or SQLite blob store) with `POST /api/workspaces/:workspaceId/uploads` and auth-checked `GET /api/uploads/:id`.
+- Wire BlockNote's `uploadFile` handler and re-enable image/file blocks in `folioSchema`.
+- MIME type & size validation, raised Echo body limit for upload routes, and orphan cleanup on permanent document/workspace deletion.
+
+### Upcoming & Backlog
+- **User settings extensions:** Personal API tokens and MCP server settings/endpoint.
+- **Document version history:** Point-in-time snapshots and diff/restore.
+- **Databases / structured views:** Table/board/list collections inside workspaces.
+- **Collaboration:** Multi-user workspace sharing, invitations, and real-time sync.
+- **Account recovery & SSO:** Optional email verification, password reset, and OAuth.
+- **Portability:** Markdown / JSON export and import built into the UI.
+
+---
+
+## Changelog
+
+- **2026-12-05 — Initial spec:** Drafted Folio v1 product and technical specification.
+- **2026-12-05 — Iteration 1 (Core v1):** Bootstrapped from `mosaic-stack-starter`; implemented SQLite schema + FTS5 search, username/password cookie auth (`folio_session`, bcrypt), multi-workspace CRUD with single-root invariant and delete guard, hierarchical document tree with transactional move/reorder & cycle detection, React 19 + Tailwind CSS v4 + shadcn/ui + BlockNote (`@blocknote/shadcn`, `@blocknote/code-block`, media blocks stripped), `@dnd-kit/core` drag-and-drop sidebar tree, and `Cmd/Ctrl+K` quick search.
+- **2026-12-05 — Tree & Editor Polish:** Eliminated sidebar tree refetch/blink on page switches; compacted Notion-style sidebar tree (hover swaps page icon for expand/collapse chevron, directly draggable page names, hover-only action buttons, tighter indentation, branches collapsed by default with per-browser `localStorage` persistence, auto-expand & scroll on direct URL navigation); scaled code block and inline code typography to match body text.
+- **2026-12-05 — Document Icons:** Added migration `2` (`documents.icon`) and a 3-tab searchable offline Iconify picker (**Fluent**, **Simple** with 8 color swatches, **Tech** combining Streamline Ultimate Color hardware/networking icons + SVG logos) synced across editor, sidebar tree, breadcrumbs, and quick search.
+- **2026-12-05 — Workspace Settings & Icons:** Added migration `3` (`workspaces.icon`, `workspaces.color`), extended `PATCH /api/workspaces/:workspaceId`, portaled `<Dialog>` to `document.body`, and introduced a unified **Workspace settings** dialog with icon/letter selection, 11 background color swatches (plus transparent `none` for icons), renaming, and inline delete confirmation.
+- **2026-12-05 — User Settings:** Added `DELETE /api/auth/me`, upgraded theme persistence to `Light / Dark / System` with live OS tracking, and added the **User settings** dialog from the sidebar footer (Appearance, Log out, username-confirmed Delete everything).
+- **2026-12-05 — Trash:** Added migration `4` (`documents.deleted_at`), soft-delete into Trash with FTS cleanup, Trash API endpoints (`list`, `restore`, `permanentDelete`, `empty`), 30-day automatic purge worker, and a searchable **Trash** modal with restore, permanent delete, and Empty trash controls.
+- **2026-12-05 — Docs restructure:** Moved monolithic `spec.md` into focused documents under `./docs/`.
+- **2026-12-05 — Internal Page Links & Link UX:** Fixed pointer cursor on editor links and intercepted same-origin `/w/...` clicks for same-tab SPA navigation; added custom `pageLink` inline content spec and `/link` (`/page`) slash command modal with workspace page search, live target icon/title rendering, optional custom text, icon toggle, and inline pill editing.

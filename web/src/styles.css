@@ -1,0 +1,135 @@
+@import "tailwindcss";
+@source "../node_modules/@blocknote/shadcn";
+@import "@blocknote/core/fonts/inter.css";
+@import "@blocknote/shadcn/style.css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.21 0.006 285.885);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.006 285.885);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.006 285.885);
+  --primary: oklch(0.24 0.008 285.885);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.965 0.002 90);
+  --secondary-foreground: oklch(0.24 0.008 285.885);
+  --muted: oklch(0.965 0.002 90);
+  --muted-foreground: oklch(0.52 0.01 285);
+  --accent: oklch(0.955 0.003 90);
+  --accent-foreground: oklch(0.21 0.006 285.885);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.915 0.004 90);
+  --input: oklch(0.9 0.004 90);
+  --ring: oklch(0.6 0.015 260);
+  --sidebar: oklch(0.975 0.002 90);
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: oklch(0.165 0.004 285);
+  --foreground: oklch(0.93 0.004 285);
+  --card: oklch(0.19 0.005 285);
+  --card-foreground: oklch(0.93 0.004 285);
+  --popover: oklch(0.19 0.005 285);
+  --popover-foreground: oklch(0.93 0.004 285);
+  --primary: oklch(0.93 0.004 285);
+  --primary-foreground: oklch(0.165 0.004 285);
+  --secondary: oklch(0.24 0.006 285);
+  --secondary-foreground: oklch(0.93 0.004 285);
+  --muted: oklch(0.24 0.006 285);
+  --muted-foreground: oklch(0.66 0.01 285);
+  --accent: oklch(0.25 0.006 285);
+  --accent-foreground: oklch(0.95 0.004 285);
+  --destructive: oklch(0.63 0.22 25);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.27 0.006 285);
+  --input: oklch(0.27 0.006 285);
+  --ring: oklch(0.55 0.015 260);
+  --sidebar: oklch(0.145 0.004 285);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+}
+
+/* Align BlockNote canvas seamlessly with Folio page container */
+.folio-editor .bn-editor {
+  background-color: transparent !important;
+  padding-inline: 0 !important;
+  min-height: 50vh;
+}
+
+.folio-editor .bn-root {
+  --bn-colors-editor-background: transparent;
+}
+
+/* Match code block and inline code typography to surrounding body text */
+.folio-editor .bn-block-content[data-content-type="codeBlock"] > pre {
+  font-size: 0.84rem;
+  line-height: 1.55;
+  padding: 1.75rem 1.125rem 1rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+.folio-editor .bn-block-content[data-content-type="codeBlock"] > div > select {
+  font-size: 0.72rem;
+  top: 6px;
+  left: 14px;
+}
+
+.folio-editor .bn-inline-content code {
+  font-size: 0.875em;
+  padding: 0.12em 0.35em;
+  border-radius: 4px;
+  background-color: var(--muted);
+}
+
+.folio-editor .bn-editor a,
+.folio-editor .bn-editor a * {
+  cursor: pointer;
+}
