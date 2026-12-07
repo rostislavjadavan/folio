@@ -6,7 +6,7 @@
 - **Sign-up:** Open in v1; no email field, email verification, password reset, or SMTP dependency.
 - **Username rules:** Trimmed, case-insensitive uniqueness (`COLLATE NOCASE`), 3–32 characters (`[a-zA-Z0-9_-]`).
 - **Password rules:** 8–72 characters, hashed with `bcrypt` (`golang.org/x/crypto/bcrypt`).
-- **Sessions:** 32-byte random token, SHA-256 hashed in SQLite `sessions` (30-day TTL), delivered via `folio_session` `HttpOnly`, `SameSite=Lax` cookie (`Secure` when `COOKIE_SECURE=true`).
+- **Sessions:** 32-byte random token, SHA-256 hashed in SQLite `sessions` (30-day TTL), delivered via `kibinotes_session` `HttpOnly`, `SameSite=Lax` cookie (`Secure` when `COOKIE_SECURE=true`).
 - **Onboarding:** Successful sign-up atomically provisions the user, a default workspace (`Personal`), and its single root document (`Home` with a short welcome guide), then signs the user in.
 - **Account deletion:** Users can permanently delete their account, all owned workspaces, documents, FTS entries, and sessions from **User settings** after typing their username to confirm.
 
@@ -33,12 +33,12 @@
   - Branches start **collapsed by default**, with the workspace root expanded so top-level sections are visible immediately.
   - For pages with children, hovering a row swaps its page icon for an expand/collapse chevron; leaf pages display only their icon without reserving an empty chevron column.
   - Hover action buttons (`+`, Trash) occupy space only on row hover/focus.
-  - Expand/collapse state persists per browser in `localStorage` (`folio:expanded:<workspaceId>`).
+  - Expand/collapse state persists per browser in `localStorage` (`kibinotes:expanded:<workspaceId>`).
   - Navigating directly to any nested document (URL, reload, `Cmd/Ctrl+K`, or internal page link) automatically expands its ancestor chain and scrolls it into view without fighting subsequent manual collapses.
 - **Drag & Drop:** Dragging directly on any non-root page name (5px activation threshold) reorders siblings (before/after drop line) or reparents into another document (inside ring highlight, including root). Server validates same workspace, non-root source, and cycle prevention, then re-indexes sibling positions transactionally.
 - **Trash (Soft Delete & 30-Day Retention):**
   - Deleting a non-root page moves it and its active subtree into Trash (`deleted_at` timestamp set), removes them from the active tree and FTS5 search, and re-indexes remaining siblings.
-  - Deleting a page with children prompts for confirmation before moving the subtree to Trash. If the currently open document (or an ancestor) is trashed, Folio navigates to its parent or the workspace root.
+  - Deleting a page with children prompts for confirmation before moving the subtree to Trash. If the currently open document (or an ancestor) is trashed, kibinotes navigates to its parent or the workspace root.
   - The sidebar **Trash** button (with live item count badge) opens a searchable Trash modal listing trashed pages, subpage counts, and days remaining before automatic deletion.
   - **Restore:** Moves a trashed page and its trashed descendants back into the active tree and FTS5 index. If its original parent is still trashed or missing, it is reparented under the workspace root.
   - **Permanent delete & Empty trash:** Users can permanently delete individual trashed items or empty the entire workspace Trash.
@@ -74,13 +74,13 @@
 
 - **User settings dialog:** Opened by clicking `@username` in the sidebar footer, organized into three tabs:
   - **General:**
-    - **Appearance:** Segmented **Light / Dark / System** theme preference stored per browser in `localStorage` (`folio:theme`), tracking OS `prefers-color-scheme` changes live and synced to BlockNote.
+    - **Appearance:** Segmented **Light / Dark / System** theme preference stored per browser in `localStorage` (`kibinotes:theme`), tracking OS `prefers-color-scheme` changes live and synced to BlockNote.
     - **Session:** Log out (flushes pending editor saves first).
   - **API & MCP:**
     - **Endpoints & MCP client config:** Copyable Streamable HTTP MCP URL (`/mcp`), REST API base URL (`/api`), Block JSON Schema URL (`/api/schema/blocks`), and a ready-to-paste MCP client JSON snippet.
-    - **Scoped access keys:** Create and revoke `flk_...` Bearer keys scoped by service (**Both**, **API**, or **MCP**), permission (**Read-only** or **Read & write**), and workspaces (**All workspaces including future** or **Selected workspaces**). Secrets are revealed once at creation time and stored only as SHA-256 hashes.
+    - **Scoped access keys:** Create and revoke `kbn_...` Bearer keys scoped by service (**Both**, **API**, or **MCP**), permission (**Read-only** or **Read & write**), and workspaces (**All workspaces including future** or **Selected workspaces**). Secrets are revealed once at creation time and stored only as SHA-256 hashes.
   - **Danger zone:** Delete everything (requires typing username to confirm).
 - **Routes:**
-  - `/` — Redirects authenticated users to their last visited workspace/document (`folio:lastLocation`) or first workspace root, and unauthenticated users to `/login`.
+  - `/` — Redirects authenticated users to their last visited workspace/document (`kibinotes:lastLocation`) or first workspace root, and unauthenticated users to `/login`.
   - `/login`, `/signup` — Auth screens.
   - `/w/:workspaceId` and `/w/:workspaceId/d/:docId` — Main app shell (collapsible sidebar, top bar with clickable breadcrumbs & save state, centered document canvas).

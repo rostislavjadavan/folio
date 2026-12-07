@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"folio/internal/auth"
-	"folio/internal/db"
-	"folio/internal/documents"
+	"kibinotes/internal/auth"
+	"kibinotes/internal/db"
+	"kibinotes/internal/documents"
 )
 
 func strPtr(s string) *string { return &s }

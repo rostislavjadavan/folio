@@ -6,8 +6,8 @@ import (
 	"errors"
 	"net/http"
 
-	"folio/internal/blocks"
-	"folio/internal/documents"
+	"kibinotes/internal/blocks"
+	"kibinotes/internal/documents"
 
 	"github.com/labstack/echo/v4"
 )

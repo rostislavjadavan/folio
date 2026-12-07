@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"folio/internal/apikeys"
-	"folio/internal/auth"
-	"folio/internal/db"
-	"folio/internal/workspaces"
+	"kibinotes/internal/apikeys"
+	"kibinotes/internal/auth"
+	"kibinotes/internal/db"
+	"kibinotes/internal/workspaces"
 )
 
 func setupRepos(t *testing.T) (*auth.Service, *workspaces.Repository, *apikeys.Repository) {
@@ -72,8 +72,8 @@ func TestAPIKeyLifecycleAndScoping(t *testing.T) {
 	if err != nil {
 		t.Fatalf("create scoped key: %v", err)
 	}
-	if !strings.HasPrefix(scopedRes.Secret, "flk_") {
-		t.Fatalf("expected flk_ prefix, got %q", scopedRes.Secret)
+	if !strings.HasPrefix(scopedRes.Secret, "kbn_") {
+		t.Fatalf("expected kbn_ prefix, got %q", scopedRes.Secret)
 	}
 	if len(scopedRes.Key.WorkspaceIDs) != 1 || scopedRes.Key.WorkspaceIDs[0] != ws2.ID {
 		t.Fatalf("expected deduped workspaceIds [%s], got %v", ws2.ID, scopedRes.Key.WorkspaceIDs)

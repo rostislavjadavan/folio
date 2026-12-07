@@ -1,6 +1,6 @@
-# AGENTS.md — Folio
+# AGENTS.md — kibinotes
 
-This guide defines working rules, architectural boundaries, and verification steps for coding agents working on **Folio**.
+This guide defines working rules, architectural boundaries, and verification steps for coding agents working on **kibinotes**.
 
 ## Source of Truth & Spec Maintenance
 
@@ -18,7 +18,7 @@ This guide defines working rules, architectural boundaries, and verification ste
 
 Keep the Mosaic Stack Starter deployment contract intact:
 
-- **One Go binary** (`folio`), **one SQLite database** (`./folio.db`, overridable via `DATABASE_PATH`), and **one embedded React SPA** (`web/dist`).
+- **One Go binary** (`kibinotes`), **one SQLite database** (`./kibinotes.db`, overridable via `DATABASE_PATH`), and **one embedded React SPA** (`web/dist`).
 - Do not make Go depend on Node at runtime or serve source files directly. Production assets come strictly from `web/embed.go` (`//go:embed all:dist`).
 - Keep `web/dist/.gitkeep` tracked so `go:embed` succeeds before a frontend build.
 - Keep Vite's production `base` (`/static/app/`) aligned with Go's static route, and keep `make dev` working behind `http://localhost:8080` (Go serves `/api/*` and reverse-proxies everything else to Vite for HMR without CORS).
@@ -27,7 +27,7 @@ Keep the Mosaic Stack Starter deployment contract intact:
 
 ## Backend Conventions (`cmd/`, `internal/`)
 
-- `cmd/folio/main.go` is composition only: load config, open DB, run migrations, start background jobs (Trash purge), wire repositories/services/server, and start Echo.
+- `cmd/kibinotes/main.go` is composition only: load config, open DB, run migrations, start background jobs (Trash purge), wire repositories/services/server, and start Echo.
 - Organize domain logic in focused packages under `internal/` (`config`, `db`, `auth`, `workspaces`, `documents`, `server`).
 - Repositories accept `context.Context`; HTTP handlers pass `c.Request().Context()`.
 - All JSON API routes live under `/api` in `internal/server`, split by domain (`auth.go`, `workspaces.go`, `documents.go`).
@@ -71,5 +71,5 @@ Before finishing any change or iteration:
    make build
    ```
 2. For backend/API changes, verify unit tests cover authorization boundaries, root-document invariants, tree move/cycle edge cases, and Trash retention/restore rules.
-3. For routing/frontend/serving changes, run the built `./folio` binary and verify `/api/health`, `/`, `/static/app/*`, client-side routes (`/w/.../d/...`), and dev-proxy HMR via `http://localhost:8080`.
+3. For routing/frontend/serving changes, run the built `./kibinotes` binary and verify `/api/health`, `/`, `/static/app/*`, client-side routes (`/w/.../d/...`), and dev-proxy HMR via `http://localhost:8080`.
 4. Confirm [`docs/`](./docs/README.md) reflects any changes made in this iteration (including [`docs/roadmap.md`](./docs/roadmap.md)).

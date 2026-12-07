@@ -10,15 +10,15 @@ import (
 	"net/http"
 	"strings"
 
-	"folio/internal/apikeys"
-	"folio/internal/blocks"
-	"folio/internal/documents"
-	"folio/internal/workspaces"
+	"kibinotes/internal/apikeys"
+	"kibinotes/internal/blocks"
+	"kibinotes/internal/documents"
+	"kibinotes/internal/workspaces"
 )
 
 const (
 	defaultProtocolVersion = "2025-03-26"
-	blockSchemaURI         = "folio://schema/blocks"
+	blockSchemaURI         = "kibinotes://schema/blocks"
 )
 
 var supportedProtocolVersions = map[string]bool{
@@ -92,14 +92,14 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	token, ok := extractBearerToken(r.Header.Get("Authorization"))
 	if !ok {
-		w.Header().Set("WWW-Authenticate", `Bearer realm="folio-mcp"`)
+		w.Header().Set("WWW-Authenticate", `Bearer realm="kibinotes-mcp"`)
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"message": "Bearer API key required"})
 		return
 	}
 
 	authCtx, err := s.apiKeys.Authenticate(r.Context(), token)
 	if err != nil {
-		w.Header().Set("WWW-Authenticate", `Bearer realm="folio-mcp", error="invalid_token"`)
+		w.Header().Set("WWW-Authenticate", `Bearer realm="kibinotes-mcp", error="invalid_token"`)
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"message": "invalid API key"})
 		return
 	}
@@ -212,10 +212,10 @@ func (s *Server) handleRPC(ctx context.Context, authCtx apikeys.AuthContext, req
 					"resources": map[string]any{"subscribe": false, "listChanged": false},
 				},
 				"serverInfo": map[string]any{
-					"name":    "folio",
+					"name":    "kibinotes",
 					"version": "1.0.0",
 				},
-				"instructions": "Folio stores document content as canonical BlockNote Block[] JSON arrays so built-in blocks and custom elements (such as pageLink pills) are preserved losslessly. Call get_block_schema (or read folio://schema/blocks) before creating or editing blocks. Prefer mutate_blocks for surgical block-level edits on existing documents.",
+				"instructions": "kibinotes stores document content as canonical BlockNote Block[] JSON arrays so built-in blocks and custom elements (such as pageLink pills) are preserved losslessly. Call get_block_schema (or read kibinotes://schema/blocks) before creating or editing blocks. Prefer mutate_blocks for surgical block-level edits on existing documents.",
 			},
 		}
 
@@ -227,8 +227,8 @@ func (s *Server) handleRPC(ctx context.Context, authCtx apikeys.AuthContext, req
 				"resources": []map[string]any{
 					{
 						"uri":         blockSchemaURI,
-						"name":        "Folio BlockNote Block[] JSON Schema",
-						"description": "Canonical JSON Schema and examples for Folio document blocks (including pageLink inline pills and custom block support).",
+						"name":        "kibinotes BlockNote Block[] JSON Schema",
+						"description": "Canonical JSON Schema and examples for kibinotes document blocks (including pageLink inline pills and custom block support).",
 						"mimeType":    "application/json",
 					},
 				},
@@ -621,7 +621,7 @@ func toolDefinitions() []toolDefinition {
 	return []toolDefinition{
 		{
 			Name:        "get_block_schema",
-			Description: "Return Folio's canonical BlockNote Block[] JSON Schema and examples (including custom inline elements like pageLink).",
+			Description: "Return kibinotes' canonical BlockNote Block[] JSON Schema and examples (including custom inline elements like pageLink).",
 			InputSchema: map[string]any{
 				"type":       "object",
 				"properties": map[string]any{},

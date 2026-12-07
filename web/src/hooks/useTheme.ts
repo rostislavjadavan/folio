@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 export type Theme = 'light' | 'dark'
 export type ThemePreference = 'light' | 'dark' | 'system'
 
-const STORAGE_KEY = 'folio:theme'
+const STORAGE_KEY = 'kibinotes:theme'
 
 function getInitialPreference(): ThemePreference {
   if (typeof window === 'undefined') return 'system'

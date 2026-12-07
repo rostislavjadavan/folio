@@ -155,7 +155,7 @@
    BlockNote Theme Mapping & Editorial Content Polish
    ========================================================================== */
 
-.folio-editor .bn-root {
+.kibinotes-editor .bn-root {
   --bn-font-family: var(--font-sans);
   --bn-border-radius: 8px;
 
@@ -196,7 +196,7 @@
   --bn-colors-highlights-pink-background: #f9ecf3;
 }
 
-.folio-editor .bn-root[data-color-scheme="dark"] {
+.kibinotes-editor .bn-root[data-color-scheme="dark"] {
   --bn-colors-shadow: rgb(0 0 0 / 0.35);
   --bn-colors-side-menu: oklch(0.50 0.006 265);
 
@@ -222,14 +222,14 @@
 }
 
 /* Base editor canvas & editorial typography */
-.folio-editor .bn-editor {
+.kibinotes-editor .bn-editor {
   background-color: transparent !important;
   padding-inline: 0 !important;
   min-height: 55vh;
   color: var(--foreground);
 }
 
-.folio-editor .bn-default-styles {
+.kibinotes-editor .bn-default-styles {
   font-family: var(--font-sans);
   font-size: 0.96875rem; /* 15.5px — calm editorial reading size */
   font-weight: 400;
@@ -238,22 +238,22 @@
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-.folio-editor .bn-block-outer {
+.kibinotes-editor .bn-block-outer {
   line-height: 1.68;
 }
 
-.folio-editor .bn-block-content {
+.kibinotes-editor .bn-block-content {
   padding: 3.5px 0;
 }
 
 /* Gentle breathing room between paragraphs */
-.folio-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="paragraph"])
+.kibinotes-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="paragraph"])
   + .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="paragraph"]) {
   margin-top: 0.35rem;
 }
 
 /* Balanced, refined heading hierarchy (always subordinate to page title) */
-.folio-editor [data-content-type="heading"] {
+.kibinotes-editor [data-content-type="heading"] {
   --level: 1.625rem; /* H1: 26px */
   padding-top: 0;
   line-height: 1.3;
@@ -261,77 +261,77 @@
   color: var(--foreground);
 }
 
-.folio-editor [data-content-type="heading"][data-level="2"] {
+.kibinotes-editor [data-content-type="heading"][data-level="2"] {
   --level: 1.3125rem; /* H2: 21px */
   line-height: 1.35;
   letter-spacing: -0.02em;
 }
 
-.folio-editor [data-content-type="heading"][data-level="3"] {
+.kibinotes-editor [data-content-type="heading"][data-level="3"] {
   --level: 1.09375rem; /* H3: 17.5px */
   line-height: 1.4;
   letter-spacing: -0.012em;
 }
 
-.folio-editor [data-content-type="heading"][data-level="4"] {
+.kibinotes-editor [data-content-type="heading"][data-level="4"] {
   --level: 0.975rem;
   line-height: 1.45;
   letter-spacing: -0.008em;
 }
 
-.folio-editor [data-content-type="heading"][data-level="5"] {
+.kibinotes-editor [data-content-type="heading"][data-level="5"] {
   --level: 0.9rem;
 }
 
-.folio-editor [data-content-type="heading"][data-level="6"] {
+.kibinotes-editor [data-content-type="heading"][data-level="6"] {
   --level: 0.84rem;
 }
 
-.folio-editor [data-prev-level="1"] { --prev-level: 1.625rem; }
-.folio-editor [data-prev-level="2"] { --prev-level: 1.3125rem; }
-.folio-editor [data-prev-level="3"] { --prev-level: 1.09375rem; }
-.folio-editor [data-prev-level="4"] { --prev-level: 0.975rem; }
-.folio-editor [data-prev-level="5"] { --prev-level: 0.9rem; }
-.folio-editor [data-prev-level="6"] { --prev-level: 0.84rem; }
+.kibinotes-editor [data-prev-level="1"] { --prev-level: 1.625rem; }
+.kibinotes-editor [data-prev-level="2"] { --prev-level: 1.3125rem; }
+.kibinotes-editor [data-prev-level="3"] { --prev-level: 1.09375rem; }
+.kibinotes-editor [data-prev-level="4"] { --prev-level: 0.975rem; }
+.kibinotes-editor [data-prev-level="5"] { --prev-level: 0.9rem; }
+.kibinotes-editor [data-prev-level="6"] { --prev-level: 0.84rem; }
 
 /* Refine heading weights so they look crisp and editorial rather than heavy */
-.folio-editor .bn-block-content[data-content-type="heading"] {
+.kibinotes-editor .bn-block-content[data-content-type="heading"] {
   font-weight: 650 !important;
 }
 
-.folio-editor .bn-block-content[data-content-type="heading"][data-level="2"] {
+.kibinotes-editor .bn-block-content[data-content-type="heading"][data-level="2"] {
   font-weight: 620 !important;
 }
 
-.folio-editor .bn-block-content[data-content-type="heading"][data-level="3"],
-.folio-editor .bn-block-content[data-content-type="heading"][data-level="4"] {
+.kibinotes-editor .bn-block-content[data-content-type="heading"][data-level="3"],
+.kibinotes-editor .bn-block-content[data-content-type="heading"][data-level="4"] {
   font-weight: 600 !important;
 }
 
 /* Heading top & bottom rhythm via block-outer so side menu stays centered on text */
-.folio-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="heading"]) {
+.kibinotes-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="heading"]) {
   margin-top: 1.65rem;
   margin-bottom: 0.2rem;
 }
 
-.folio-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="heading"][data-level="2"]) {
+.kibinotes-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="heading"][data-level="2"]) {
   margin-top: 1.45rem;
   margin-bottom: 0.15rem;
 }
 
-.folio-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="heading"][data-level="3"]) {
+.kibinotes-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="heading"][data-level="3"]) {
   margin-top: 1.15rem;
   margin-bottom: 0.1rem;
 }
 
 /* Keep the very first block snug under the page title */
-.folio-editor .bn-editor > .bn-block-group > .bn-block-outer:first-child {
+.kibinotes-editor .bn-editor > .bn-block-group > .bn-block-outer:first-child {
   margin-top: 0;
 }
 
 /* Bold emphasis slightly refined for Inter Variable */
-.folio-editor .bn-inline-content strong,
-.folio-editor .bn-inline-content b {
+.kibinotes-editor .bn-inline-content strong,
+.kibinotes-editor .bn-inline-content b {
   font-weight: 600;
 }
 
@@ -339,11 +339,11 @@
    Subtle Code Blocks (Light & Dark aware with Shiki)
    ========================================================================== */
 
-.folio-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="codeBlock"]) {
+.kibinotes-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="codeBlock"]) {
   margin: 0.65rem 0;
 }
 
-.folio-editor .bn-block-content[data-content-type="codeBlock"] {
+.kibinotes-editor .bn-block-content[data-content-type="codeBlock"] {
   background-color: var(--code-surface);
   color: var(--code-text);
   border: 1px solid var(--code-border);
@@ -353,11 +353,11 @@
   transition: border-color 0.15s ease;
 }
 
-.folio-editor .bn-block-content[data-content-type="codeBlock"]:focus-within {
+.kibinotes-editor .bn-block-content[data-content-type="codeBlock"]:focus-within {
   border-color: color-mix(in oklch, var(--ring) 45%, var(--code-border));
 }
 
-.folio-editor .bn-block-content[data-content-type="codeBlock"] > pre {
+.kibinotes-editor .bn-block-content[data-content-type="codeBlock"] > pre {
   --bn-suggestion-surface: var(--code-surface);
   font-family: var(--font-mono);
   font-size: 0.825rem;
@@ -368,16 +368,16 @@
 }
 
 /* Switch Shiki token palette cleanly between light and dark themes */
-.folio-editor .bn-block-content[data-content-type="codeBlock"] .shiki {
+.kibinotes-editor .bn-block-content[data-content-type="codeBlock"] .shiki {
   color: var(--bn-suggestion-token-color, var(--shiki-light));
 }
 
-.dark .folio-editor .bn-block-content[data-content-type="codeBlock"] .shiki {
+.dark .kibinotes-editor .bn-block-content[data-content-type="codeBlock"] .shiki {
   color: var(--bn-suggestion-token-color, var(--shiki-dark));
 }
 
 /* Subtle, always-legible language badge */
-.folio-editor .bn-block-content[data-content-type="codeBlock"] > div > select {
+.kibinotes-editor .bn-block-content[data-content-type="codeBlock"] > div > select {
   font-family: var(--font-sans);
   font-size: 0.72rem;
   font-weight: 500;
@@ -391,21 +391,21 @@
   transition: opacity 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
-.folio-editor .bn-block-content[data-content-type="codeBlock"]:hover > div > select,
-.folio-editor .bn-block-content[data-content-type="codeBlock"] > div > select:focus {
+.kibinotes-editor .bn-block-content[data-content-type="codeBlock"]:hover > div > select,
+.kibinotes-editor .bn-block-content[data-content-type="codeBlock"] > div > select:focus {
   opacity: 1;
   color: var(--foreground);
   background-color: var(--accent);
   transition-delay: 0s;
 }
 
-.folio-editor .bn-block-content[data-content-type="codeBlock"] > div > select > option {
+.kibinotes-editor .bn-block-content[data-content-type="codeBlock"] > div > select > option {
   background-color: var(--popover);
   color: var(--popover-foreground);
 }
 
 /* Inline code pill */
-.folio-editor .bn-inline-content code {
+.kibinotes-editor .bn-inline-content code {
   font-family: var(--font-mono);
   font-size: 0.835em;
   font-weight: 450;
@@ -421,12 +421,12 @@
    Links
    ========================================================================== */
 
-.folio-editor .bn-editor a,
-.folio-editor .bn-editor a * {
+.kibinotes-editor .bn-editor a,
+.kibinotes-editor .bn-editor a * {
   cursor: pointer;
 }
 
-.folio-editor .bn-editor a {
+.kibinotes-editor .bn-editor a {
   color: var(--link) !important;
   text-decoration: underline !important;
   text-decoration-color: var(--link-underline) !important;
@@ -435,7 +435,7 @@
   transition: text-decoration-color 0.15s ease;
 }
 
-.folio-editor .bn-editor a:hover {
+.kibinotes-editor .bn-editor a:hover {
   text-decoration-color: var(--link) !important;
 }
 
@@ -443,8 +443,8 @@
    Lists, Checklists & Nesting Guides
    ========================================================================== */
 
-.folio-editor .bn-block-content[data-content-type="bulletListItem"]:before,
-.folio-editor .bn-block-content[data-content-type="numberedListItem"]:before {
+.kibinotes-editor .bn-block-content[data-content-type="bulletListItem"]:before,
+.kibinotes-editor .bn-block-content[data-content-type="numberedListItem"]:before {
   min-width: 22px;
   padding-right: 6px;
   justify-content: flex-start;
@@ -453,29 +453,29 @@
   font-variant-numeric: tabular-nums;
 }
 
-.folio-editor .bn-block-content[data-content-type="bulletListItem"]:before {
+.kibinotes-editor .bn-block-content[data-content-type="bulletListItem"]:before {
   font-size: 1.05em;
   line-height: 1.55;
 }
 
-.folio-editor .bn-block-group .bn-block-group {
+.kibinotes-editor .bn-block-group .bn-block-group {
   margin-left: 22px;
 }
 
-.folio-editor .bn-block-group .bn-block:not(:has(.bn-toggle-wrapper)) .bn-block-group .bn-block-outer:not([data-prev-depth-changed])::before {
+.kibinotes-editor .bn-block-group .bn-block:not(:has(.bn-toggle-wrapper)) .bn-block-group .bn-block-outer:not([data-prev-depth-changed])::before {
   left: -17px;
   border-left: 1px solid var(--border);
   opacity: 0.85;
 }
 
 /* Custom crisp checkboxes (Notion / Capacities style) */
-.folio-editor .bn-block-content[data-content-type="checkListItem"] > div:has(> input) {
+.kibinotes-editor .bn-block-content[data-content-type="checkListItem"] > div:has(> input) {
   display: flex;
   align-items: center;
   height: 1.68em;
 }
 
-.folio-editor .bn-block-content[data-content-type="checkListItem"] > div > input[type="checkbox"] {
+.kibinotes-editor .bn-block-content[data-content-type="checkListItem"] > div > input[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
   width: 15px;
@@ -492,16 +492,16 @@
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.folio-editor .bn-block-content[data-content-type="checkListItem"] > div > input[type="checkbox"]:hover {
+.kibinotes-editor .bn-block-content[data-content-type="checkListItem"] > div > input[type="checkbox"]:hover {
   border-color: var(--foreground);
 }
 
-.folio-editor .bn-block-content[data-content-type="checkListItem"] > div > input[type="checkbox"]:checked {
+.kibinotes-editor .bn-block-content[data-content-type="checkListItem"] > div > input[type="checkbox"]:checked {
   background-color: var(--checkbox-checked-bg);
   border-color: var(--checkbox-checked-bg);
 }
 
-.folio-editor .bn-block-content[data-content-type="checkListItem"] > div > input[type="checkbox"]:checked::after {
+.kibinotes-editor .bn-block-content[data-content-type="checkListItem"] > div > input[type="checkbox"]:checked::after {
   content: "";
   width: 9px;
   height: 9px;
@@ -509,7 +509,7 @@
   clip-path: polygon(14% 48%, 4% 58%, 42% 94%, 96% 24%, 85% 14%, 41% 71%);
 }
 
-.folio-editor .bn-block-content[data-content-type="checkListItem"][data-checked="true"] .bn-inline-content {
+.kibinotes-editor .bn-block-content[data-content-type="checkListItem"][data-checked="true"] .bn-inline-content {
   color: var(--muted-foreground);
   text-decoration: line-through;
   text-decoration-color: color-mix(in oklch, var(--muted-foreground) 60%, transparent);
@@ -519,22 +519,22 @@
    Blockquotes & Dividers
    ========================================================================== */
 
-.folio-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="quote"]) {
+.kibinotes-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="quote"]) {
   margin: 0.55rem 0;
 }
 
-.folio-editor [data-content-type="quote"] blockquote {
+.kibinotes-editor [data-content-type="quote"] blockquote {
   color: var(--quote-text);
   border-left: 2.5px solid var(--quote-border);
   margin: 0;
   padding: 2px 0 2px 1.05rem;
 }
 
-.folio-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="divider"]) {
+.kibinotes-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="divider"]) {
   margin: 0.75rem 0;
 }
 
-.folio-editor [data-content-type="divider"] hr {
+.kibinotes-editor [data-content-type="divider"] hr {
   border: none;
   border-top: 1px solid var(--border);
   margin: 0.5rem 0;
@@ -544,29 +544,29 @@
    Tables
    ========================================================================== */
 
-.folio-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="table"]) {
+.kibinotes-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="table"]) {
   margin: 0.65rem 0;
 }
 
-.folio-editor .bn-editor [data-content-type="table"] .tableWrapper {
+.kibinotes-editor .bn-editor [data-content-type="table"] .tableWrapper {
   margin-left: calc(-1 * var(--bn-table-handle-size));
   width: calc(100% + var(--bn-table-handle-size));
 }
 
-.folio-editor .bn-editor [data-content-type="table"] table {
+.kibinotes-editor .bn-editor [data-content-type="table"] table {
   border-collapse: collapse;
   font-size: 0.9rem;
   line-height: 1.55;
 }
 
-.folio-editor .bn-editor [data-content-type="table"] th,
-.folio-editor .bn-editor [data-content-type="table"] td {
+.kibinotes-editor .bn-editor [data-content-type="table"] th,
+.kibinotes-editor .bn-editor [data-content-type="table"] td {
   border: 1px solid var(--table-border);
   padding: 8px 12px;
   vertical-align: top;
 }
 
-.folio-editor .bn-editor [data-content-type="table"] th {
+.kibinotes-editor .bn-editor [data-content-type="table"] th {
   background-color: var(--table-header-bg);
   font-weight: 600;
   color: var(--foreground);
@@ -576,27 +576,27 @@
    Placeholders, Side Menu & Floating Menus
    ========================================================================== */
 
-.folio-editor .bn-block-content:has(.ProseMirror-trailingBreak:only-child):after {
+.kibinotes-editor .bn-block-content:has(.ProseMirror-trailingBreak:only-child):after {
   color: color-mix(in oklch, var(--muted-foreground) 55%, transparent);
   font-style: normal;
 }
 
-.folio-editor .bn-side-menu {
+.kibinotes-editor .bn-side-menu {
   opacity: 0.65;
   transition: opacity 0.15s ease;
 }
 
-.folio-editor .bn-side-menu:hover {
+.kibinotes-editor .bn-side-menu:hover {
   opacity: 1;
 }
 
-.folio-editor .bn-shadcn .bn-suggestion-menu,
-.folio-editor .bn-shadcn .bn-toolbar {
+.kibinotes-editor .bn-shadcn .bn-suggestion-menu,
+.kibinotes-editor .bn-shadcn .bn-toolbar {
   border: 1px solid var(--border);
   box-shadow: 0 8px 24px -4px rgb(0 0 0 / 0.1), 0 2px 6px -1px rgb(0 0 0 / 0.05);
 }
 
-.dark .folio-editor .bn-shadcn .bn-suggestion-menu,
-.dark .folio-editor .bn-shadcn .bn-toolbar {
+.dark .kibinotes-editor .bn-shadcn .bn-suggestion-menu,
+.dark .kibinotes-editor .bn-shadcn .bn-toolbar {
   box-shadow: 0 10px 28px -4px rgb(0 0 0 / 0.45), 0 2px 8px -1px rgb(0 0 0 / 0.3);
 }

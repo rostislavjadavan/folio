@@ -1,11 +1,11 @@
-APP ?= folio
+APP ?= kibinotes
 GO := mise exec -- go
 NPM := mise exec -- npm
 
 .PHONY: build frontend clean dev dev-frontend dev-backend test check air
 
 build: frontend
-	$(GO) build -o $(APP) ./cmd/folio
+	$(GO) build -o $(APP) ./cmd/kibinotes
 
 frontend: web/node_modules
 	cd web && $(NPM) run build

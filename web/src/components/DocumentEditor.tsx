@@ -10,7 +10,7 @@ import {
 import { BlockNoteView } from '@blocknote/shadcn'
 import { syntaxHighlighter } from '@blocknote/code-block'
 import { api, type DocumentDetail, type DocumentTreeItem } from '@/api/client'
-import { extractPlainText, folioSchema, parseInitialBlocks } from '@/lib/blocks'
+import { extractPlainText, kibinotesSchema, parseInitialBlocks } from '@/lib/blocks'
 import type { Theme } from '@/hooks/useTheme'
 import { DocumentIcon, hasCustomIcon, IconPicker } from '@/components/DocumentIcon'
 import { PageLinkContext } from '@/components/PageLinkInline'
@@ -54,7 +54,7 @@ export function DocumentEditor({
   const initialContent = useMemo(() => parseInitialBlocks(doc.contentJson), [doc.contentJson])
 
   const editor = useCreateBlockNote({
-    schema: folioSchema,
+    schema: kibinotesSchema,
     initialContent,
     extensions: [syntaxHighlighter],
   })
@@ -85,7 +85,7 @@ export function DocumentEditor({
   }, [doc.id, doc.title, doc.contentText, doc.isRoot])
 
   useEffect(() => {
-    document.title = `${title.trim() || 'Untitled'} — Folio`
+    document.title = `${title.trim() || 'Untitled'} — kibinotes`
   }, [title])
 
   const flushSave = useCallback(
@@ -158,7 +158,7 @@ export function DocumentEditor({
     return () => window.removeEventListener('beforeunload', handleBeforeUnload)
   }, [flushSave])
 
-  // Intercept left-clicks on internal Folio links in capture phase before BlockNote opens a new tab.
+  // Intercept left-clicks on internal kibinotes links in capture phase before BlockNote opens a new tab.
   useEffect(() => {
     const container = editorContainerRef.current
     if (!container) return
@@ -301,7 +301,7 @@ export function DocumentEditor({
           className="block w-full resize-none overflow-hidden bg-transparent text-[2rem] font-bold leading-[1.18] tracking-[-0.03em] text-foreground outline-none placeholder:text-muted-foreground/40 sm:text-[2.35rem]"
         />
       </div>
-      <div ref={editorContainerRef} className="folio-editor">
+      <div ref={editorContainerRef} className="kibinotes-editor">
         <PageLinkContext.Provider value={pageLinkContextValue}>
           <BlockNoteView
             editor={editor}

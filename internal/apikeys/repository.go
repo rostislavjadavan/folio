@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"folio/internal/auth"
+	"kibinotes/internal/auth"
 
 	"github.com/google/uuid"
 )
@@ -21,7 +21,7 @@ import (
 const (
 	PermissionRead  = "read"
 	PermissionWrite = "write"
-	tokenPrefix     = "flk_"
+	tokenPrefix     = "kbn_"
 )
 
 var (

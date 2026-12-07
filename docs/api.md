@@ -4,8 +4,8 @@ All JSON endpoints live under `/api`, and the Streamable HTTP MCP server lives a
 
 ## Authentication & Scoping
 
-- **Browser session (`folio_session` cookie):** Grants full access to all `/api/*` endpoints owned by the user, including account deletion and API/MCP key management.
-- **Bearer API keys (`Authorization: Bearer flk_...`):**
+- **Browser session (`kibinotes_session` cookie):** Grants full access to all `/api/*` endpoints owned by the user, including account deletion and API/MCP key management.
+- **Bearer API keys (`Authorization: Bearer kbn_...`):**
   - Stored as SHA-256 hashes in `api_keys`; plaintext secret is shown once at creation time.
   - **Service scope:** Each key allows `allowApi` (REST `/api/*`), `allowMcp` (MCP `/mcp`), or both. Using a key on a disallowed surface returns `403 Forbidden`.
   - **Permission level:** `read` (read-only; mutating methods return `403`) or `write` (read & write).
@@ -24,7 +24,7 @@ All JSON endpoints live under `/api`, and the Streamable HTTP MCP server lives a
 | `POST /api/auth/logout` | — | `204` Deletes session row and clears cookie |
 | `GET /api/auth/me` | — | `200` `{ user, apiKey? }` (`apiKey` included when authenticated with a Bearer key) |
 | `DELETE /api/auth/me` | — | `204` Session-only. Deletes user, all owned workspaces, API keys, documents, FTS entries, and sessions; clears cookie |
-| `GET /api/schema/blocks` | — | `200` Canonical JSON Schema (`folio://schema/blocks`) and examples for Folio's BlockNote `Block[]` JSON format |
+| `GET /api/schema/blocks` | — | `200` Canonical JSON Schema (`kibinotes://schema/blocks`) and examples for kibinotes' BlockNote `Block[]` JSON format |
 
 ---
 
@@ -33,7 +33,7 @@ All JSON endpoints live under `/api`, and the Streamable HTTP MCP server lives a
 | Method & Path | Request Body | Response / Notes |
 |---|---|---|
 | `GET /api/keys` | — | `200` `{ keys: [{ id, name, keyPrefix, allowApi, allowMcp, permission, allWorkspaces, workspaceIds, lastUsedAt?, createdAt }] }` |
-| `POST /api/keys` | `{ name, allowApi, allowMcp, permission, allWorkspaces, workspaceIds? }` | `201` `{ key, secret }` — returns full `flk_...` secret once |
+| `POST /api/keys` | `{ name, allowApi, allowMcp, permission, allWorkspaces, workspaceIds? }` | `201` `{ key, secret }` — returns full `kbn_...` secret once |
 | `DELETE /api/keys/:keyId` | — | `204` Immediately revokes and deletes the key |
 
 ---
@@ -78,10 +78,10 @@ All JSON endpoints live under `/api`, and the Streamable HTTP MCP server lives a
 ## MCP Server (Streamable HTTP)
 
 - **Endpoint:** `POST /mcp` (`GET /mcp` returns `405`, `DELETE /mcp` returns `204`).
-- **Auth:** `Authorization: Bearer flk_...` required; key must have `allowMcp = true` (`401` if invalid, `403` if MCP not enabled).
+- **Auth:** `Authorization: Bearer kbn_...` required; key must have `allowMcp = true` (`401` if invalid, `403` if MCP not enabled).
 - **Protocol:** JSON-RPC 2.0 Streamable HTTP supporting protocol versions `2025-06-18`, `2025-03-26`, and `2024-11-05` (`initialize`, `notifications/initialized`, `ping`, `resources/list`, `resources/read`, `tools/list`, `tools/call`).
 - **Resources:**
-  - `folio://schema/blocks` — Canonical JSON Schema and examples for Folio's BlockNote `Block[]` JSON format (including `pageLink` inline pills and custom blocks).
+  - `kibinotes://schema/blocks` — Canonical JSON Schema and examples for kibinotes' BlockNote `Block[]` JSON format (including `pageLink` inline pills and custom blocks).
 - **Tools (dynamically filtered by key `permission` and enforced per-workspace):**
   - **Read tools (`read` & `write` keys):** `get_block_schema`, `list_workspaces`, `list_documents`, `search_documents`, `get_document` (returns parsed `blocks` JSON array with stable block `id`s), `list_trash`.
   - **Write tools (`write` keys only):** `create_document`, `update_document`, `mutate_blocks` (`append` / `insert` / `update` / `delete` by `blockId`), `move_document`, `delete_document`, `restore_document`.

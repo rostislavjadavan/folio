@@ -22,7 +22,7 @@ function HomeRedirect() {
           return
         }
         try {
-          const saved = window.localStorage.getItem('folio:lastLocation')
+          const saved = window.localStorage.getItem('kibinotes:lastLocation')
           if (saved) {
             const parsed = JSON.parse(saved) as { workspaceId?: string; docId?: string }
             const match = list.find((w) => w.id === parsed.workspaceId)
@@ -89,9 +89,9 @@ export function App() {
 
   const clearLocalUserData = () => {
     try {
-      window.localStorage.removeItem('folio:lastLocation')
+      window.localStorage.removeItem('kibinotes:lastLocation')
       for (const key of Object.keys(window.localStorage)) {
-        if (key.startsWith('folio:expanded:') || key.startsWith('folio:collapsed:')) {
+        if (key.startsWith('kibinotes:expanded:') || key.startsWith('kibinotes:collapsed:')) {
           window.localStorage.removeItem(key)
         }
       }
@@ -106,7 +106,7 @@ export function App() {
     } finally {
       setUser(null)
       try {
-        window.localStorage.removeItem('folio:lastLocation')
+        window.localStorage.removeItem('kibinotes:lastLocation')
       } catch {
         // ignore
       }
@@ -123,7 +123,7 @@ export function App() {
     return (
       <div className="flex h-screen items-center justify-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" />
-        Loading Folio…
+        Loading kibinotes…
       </div>
     )
   }

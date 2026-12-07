@@ -9,7 +9,7 @@ import (
 	"time"
 	"unicode"
 
-	"folio/internal/blocks"
+	"kibinotes/internal/blocks"
 
 	"github.com/google/uuid"
 )

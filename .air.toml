@@ -2,8 +2,8 @@ root = "."
 tmp_dir = "tmp"
 
 [build]
-cmd = "mkdir -p web/dist && touch web/dist/.gitkeep && go build -o ./tmp/folio ./cmd/folio"
-entrypoint = ["./tmp/folio"]
+cmd = "mkdir -p web/dist && touch web/dist/.gitkeep && go build -o ./tmp/kibinotes ./cmd/kibinotes"
+entrypoint = ["./tmp/kibinotes"]
 include_ext = ["go"]
 include_dir = ["cmd", "internal"]
 include_file = ["go.mod", "go.sum", "web/embed.go", "web/dist/.gitkeep"]

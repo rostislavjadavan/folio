@@ -9,7 +9,7 @@ import (
 	"os"
 	"strings"
 
-	"folio/web"
+	"kibinotes/web"
 
 	"github.com/labstack/echo/v4"
 )

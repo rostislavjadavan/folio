@@ -223,7 +223,7 @@ export function WorkspaceSwitcher({
       >
         <span className="flex min-w-0 items-center gap-2">
           <WorkspaceAvatar
-            name={activeWorkspace?.name ?? 'Folio'}
+            name={activeWorkspace?.name ?? 'kibinotes'}
             icon={activeWorkspace?.icon}
             color={activeWorkspace?.color}
             size="md"
@@ -347,7 +347,7 @@ export function WorkspaceSwitcher({
                   className="rounded-xl p-0.5 transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                 >
                   <WorkspaceAvatar
-                    name={editName || activeWorkspace?.name || 'Folio'}
+                    name={editName || activeWorkspace?.name || 'kibinotes'}
                     icon={editIcon}
                     color={editColor}
                     size="lg"

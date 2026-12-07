@@ -6,13 +6,13 @@ import (
 	"os"
 	"time"
 
-	"folio/internal/apikeys"
-	"folio/internal/auth"
-	"folio/internal/config"
-	"folio/internal/db"
-	"folio/internal/documents"
-	"folio/internal/server"
-	"folio/internal/workspaces"
+	"kibinotes/internal/apikeys"
+	"kibinotes/internal/auth"
+	"kibinotes/internal/config"
+	"kibinotes/internal/db"
+	"kibinotes/internal/documents"
+	"kibinotes/internal/server"
+	"kibinotes/internal/workspaces"
 )
 
 func main() {

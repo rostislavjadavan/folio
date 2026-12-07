@@ -5,9 +5,9 @@ import (
 	"errors"
 	"testing"
 
-	"folio/internal/auth"
-	"folio/internal/db"
-	"folio/internal/workspaces"
+	"kibinotes/internal/auth"
+	"kibinotes/internal/db"
+	"kibinotes/internal/workspaces"
 )
 
 func TestWorkspaceLifecycleAndIsolation(t *testing.T) {

@@ -1,13 +1,13 @@
 package blocks
 
-// SchemaDocument returns the canonical JSON Schema and usage guide for Folio's
+// SchemaDocument returns the canonical JSON Schema and usage guide for kibinotes'
 // BlockNote Block[] JSON format, exposed via REST (/api/schema/blocks) and MCP.
 func SchemaDocument() map[string]any {
 	return map[string]any{
 		"$schema":     "https://json-schema.org/draft/2020-12/schema",
-		"$id":         "folio://schema/blocks",
-		"title":       "Folio Document Blocks",
-		"description": "Canonical BlockNote Block[] JSON array stored in Folio documents. Block ids are optional on write (auto-generated as UUIDs when omitted), and plain text for search is extracted automatically on the server.",
+		"$id":         "kibinotes://schema/blocks",
+		"title":       "kibinotes Document Blocks",
+		"description": "Canonical BlockNote Block[] JSON array stored in kibinotes documents. Block ids are optional on write (auto-generated as UUIDs when omitted), and plain text for search is extracted automatically on the server.",
 		"type":        "array",
 		"items": map[string]any{
 			"$ref": "#/$defs/Block",
@@ -49,7 +49,7 @@ func SchemaDocument() map[string]any {
 			},
 			"PageLink": map[string]any{
 				"type":        "object",
-				"description": "Folio custom inline link pill pointing to another document in the same workspace.",
+				"description": "kibinotes custom inline link pill pointing to another document in the same workspace.",
 				"required":    []string{"type", "props"},
 				"properties": map[string]any{
 					"type": map[string]any{"const": "pageLink"},
@@ -125,7 +125,7 @@ func SchemaDocument() map[string]any {
 					},
 					"type": map[string]any{
 						"type":        "string",
-						"description": "BlockNote block type. Built-in Folio types: paragraph, heading, bulletListItem, numberedListItem, checkListItem, toggleListItem, codeBlock, quote, divider, table. Custom block types are also preserved.",
+						"description": "BlockNote block type. Built-in kibinotes types: paragraph, heading, bulletListItem, numberedListItem, checkListItem, toggleListItem, codeBlock, quote, divider, table. Custom block types are also preserved.",
 						"examples": []string{
 							"paragraph",
 							"heading",

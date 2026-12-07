@@ -16,7 +16,7 @@ const {
   ...nonMediaBlockSpecs
 } = defaultBlockSpecs
 
-export const folioSchema = BlockNoteSchema.create({
+export const kibinotesSchema = BlockNoteSchema.create({
   blockSpecs: {
     ...nonMediaBlockSpecs,
     codeBlock: createCodeBlockSpec(codeBlockOptions),
@@ -27,20 +27,20 @@ export const folioSchema = BlockNoteSchema.create({
   },
 })
 
-export type FolioPartialBlock = PartialBlock<
-  typeof folioSchema.blockSchema,
-  typeof folioSchema.inlineContentSchema,
-  typeof folioSchema.styleSchema
+export type KibinotesPartialBlock = PartialBlock<
+  typeof kibinotesSchema.blockSchema,
+  typeof kibinotesSchema.inlineContentSchema,
+  typeof kibinotesSchema.styleSchema
 >
 
-export function parseInitialBlocks(contentJson: string): FolioPartialBlock[] | undefined {
+export function parseInitialBlocks(contentJson: string): KibinotesPartialBlock[] | undefined {
   if (!contentJson || contentJson.trim() === '' || contentJson.trim() === '[]') {
     return undefined
   }
   try {
     const parsed = JSON.parse(contentJson)
     if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed as FolioPartialBlock[]
+      return parsed as KibinotesPartialBlock[]
     }
   } catch {
     // Fallback to empty editor if malformed

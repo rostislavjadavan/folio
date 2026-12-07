@@ -29,8 +29,8 @@ var usernamePattern = regexp.MustCompile(`^[a-zA-Z0-9_-]{3,32}$`)
 
 const sessionTTL = 30 * 24 * time.Hour
 
-const welcomeContentJSON = `[{"type":"heading","props":{"level":2},"content":[{"type":"text","text":"Welcome to Folio","styles":{}}]},{"type":"paragraph","content":[{"type":"text","text":"Use the left sidebar to organize documents into a nested tree, drag pages to reorder or nest them, and press ","styles":{}},{"type":"text","text":"Cmd/Ctrl + K","styles":{"code":true}},{"type":"text","text":" to search.","styles":{}}]},{"type":"paragraph","content":[{"type":"text","text":"Type ","styles":{}},{"type":"text","text":"/","styles":{"code":true}},{"type":"text","text":" anywhere in the editor to insert headings, lists, checklists, quotes, tables, or code blocks.","styles":{}}]}]`
-const welcomeContentText = "Welcome to Folio Use the left sidebar to organize documents into a nested tree, drag pages to reorder or nest them, and press Cmd/Ctrl + K to search. Type / anywhere in the editor to insert headings, lists, checklists, quotes, tables, or code blocks."
+const welcomeContentJSON = `[{"type":"heading","props":{"level":2},"content":[{"type":"text","text":"Welcome to kibinotes","styles":{}}]},{"type":"paragraph","content":[{"type":"text","text":"Use the left sidebar to organize documents into a nested tree, drag pages to reorder or nest them, and press ","styles":{}},{"type":"text","text":"Cmd/Ctrl + K","styles":{"code":true}},{"type":"text","text":" to search.","styles":{}}]},{"type":"paragraph","content":[{"type":"text","text":"Type ","styles":{}},{"type":"text","text":"/","styles":{"code":true}},{"type":"text","text":" anywhere in the editor to insert headings, lists, checklists, quotes, tables, or code blocks.","styles":{}}]}]`
+const welcomeContentText = "Welcome to kibinotes Use the left sidebar to organize documents into a nested tree, drag pages to reorder or nest them, and press Cmd/Ctrl + K to search. Type / anywhere in the editor to insert headings, lists, checklists, quotes, tables, or code blocks."
 
 type User struct {
 	ID        string `json:"id"`

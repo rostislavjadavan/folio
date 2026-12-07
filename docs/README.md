@@ -1,6 +1,6 @@
-# Folio Specification
+# kibinotes Specification
 
-Living product and technical specification for **Folio**, an early-Notion-style self-contained personal notes application.
+Living product and technical specification for **kibinotes**, an early-Notion-style self-contained personal notes application.
 
 ## Documents
 
@@ -18,4 +18,4 @@ Living product and technical specification for **Folio**, an early-Notion-style 
 - Each user owns one or more personal **workspaces**, customizable with an icon or colored letter badge.
 - Every workspace contains a hierarchical tree of **documents** anchored by a **single default root document**.
 - Documents are edited with **BlockNote** (rich text, lists, checklists, quotes, tables, syntax-highlighted code blocks) with debounced autosave, customizable offline icons, `Cmd/Ctrl+K` FTS5 search, and a 30-day **Trash**.
-- Production builds compile into a single Go binary (`./folio`) with the React SPA embedded and one SQLite database file (`./folio.db`).
+- Production builds compile into a single Go binary (`./kibinotes`) with the React SPA embedded and one SQLite database file (`./kibinotes.db`).

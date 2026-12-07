@@ -47,7 +47,7 @@ function parseDropId(id: string): { kind: DropKind; targetId: string } | null {
 
 function loadExpanded(workspaceId: string): Record<string, boolean> {
   try {
-    const raw = window.localStorage.getItem(`folio:expanded:${workspaceId}`)
+    const raw = window.localStorage.getItem(`kibinotes:expanded:${workspaceId}`)
     return raw ? (JSON.parse(raw) as Record<string, boolean>) : {}
   } catch {
     return {}
@@ -125,7 +125,7 @@ export function DocumentTree({
         }
         if (!changed) return prev
         try {
-          window.localStorage.setItem(`folio:expanded:${workspaceId}`, JSON.stringify(next))
+          window.localStorage.setItem(`kibinotes:expanded:${workspaceId}`, JSON.stringify(next))
         } catch {
           // ignore storage errors
         }
@@ -165,7 +165,7 @@ export function DocumentTree({
       const current = prev[node.id] ?? node.isRoot
       const next = { ...prev, [node.id]: !current }
       try {
-        window.localStorage.setItem(`folio:expanded:${workspaceId}`, JSON.stringify(next))
+        window.localStorage.setItem(`kibinotes:expanded:${workspaceId}`, JSON.stringify(next))
       } catch {
         // ignore storage errors
       }
@@ -178,7 +178,7 @@ export function DocumentTree({
       if (prev[docId] === true) return prev
       const next = { ...prev, [docId]: true }
       try {
-        window.localStorage.setItem(`folio:expanded:${workspaceId}`, JSON.stringify(next))
+        window.localStorage.setItem(`kibinotes:expanded:${workspaceId}`, JSON.stringify(next))
       } catch {
         // ignore
       }

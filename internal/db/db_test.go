@@ -33,7 +33,7 @@ func TestMigrateAndConstraints(t *testing.T) {
 	}
 	if _, err := conn.ExecContext(ctx, `
 		INSERT INTO documents (id, workspace_id, parent_id, is_root, title, content_json, content_text, position)
-		VALUES ('d1', 'w1', NULL, 1, 'Home', '[]', 'Welcome to Folio notes', 0)
+		VALUES ('d1', 'w1', NULL, 1, 'Home', '[]', 'Welcome to kibinotes notes', 0)
 	`); err != nil {
 		t.Fatalf("insert root doc: %v", err)
 	}
@@ -53,7 +53,7 @@ func TestMigrateAndConstraints(t *testing.T) {
 	}
 	// Verify FTS5 indexed the root doc.
 	var matchedID string
-	if err := conn.QueryRowContext(ctx, `SELECT doc_id FROM documents_fts WHERE documents_fts MATCH 'Folio'`).Scan(&matchedID); err != nil {
+	if err := conn.QueryRowContext(ctx, `SELECT doc_id FROM documents_fts WHERE documents_fts MATCH 'kibinotes'`).Scan(&matchedID); err != nil {
 		t.Fatalf("fts query: %v", err)
 	}
 	if matchedID != "d1" {

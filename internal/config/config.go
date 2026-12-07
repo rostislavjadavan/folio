@@ -25,7 +25,7 @@ func Load() (Config, error) {
 
 	cfg := Config{
 		Address:      valueOrDefault("APP_ADDRESS", ":8080"),
-		DatabasePath: valueOrDefault("DATABASE_PATH", "./folio.db"),
+		DatabasePath: valueOrDefault("DATABASE_PATH", "./kibinotes.db"),
 		CookieSecure: cookieSecure,
 	}
 	if cfg.Address == "" {

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"net/http"
 
-	"folio/internal/auth"
+	"kibinotes/internal/auth"
 
 	"github.com/labstack/echo/v4"
 )

@@ -1,4 +1,4 @@
-module folio
+module kibinotes
 
 go 1.25
 

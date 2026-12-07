@@ -9,12 +9,12 @@ import (
 	"strings"
 	"testing"
 
-	"folio/internal/apikeys"
-	"folio/internal/auth"
-	"folio/internal/db"
-	"folio/internal/documents"
-	"folio/internal/server"
-	"folio/internal/workspaces"
+	"kibinotes/internal/apikeys"
+	"kibinotes/internal/auth"
+	"kibinotes/internal/db"
+	"kibinotes/internal/documents"
+	"kibinotes/internal/server"
+	"kibinotes/internal/workspaces"
 )
 
 func newTestServer(t *testing.T) http.Handler {
@@ -134,7 +134,7 @@ func TestAPIFullFlowAndAuthBoundaries(t *testing.T) {
 
 	// Alice updates docA and searches for it.
 	rec = doJSON(t, h, http.MethodPatch, "/api/workspaces/"+signupResp.DefaultWorkspaceID+"/documents/"+docA.ID, map[string]string{
-		"title":       "Folio Launch Plan",
+		"title":       "kibinotes Launch Plan",
 		"contentJson": `[{"type":"paragraph","content":[{"type":"text","text":"Ship v1"}]}]`,
 		"contentText": "Ship v1 with BlockNote editor",
 	}, aliceCookies)

@@ -203,7 +203,7 @@ export function WorkspacePage({
         setLoadingDoc(false)
         try {
           window.localStorage.setItem(
-            'folio:lastLocation',
+            'kibinotes:lastLocation',
             JSON.stringify({ workspaceId, docId }),
           )
         } catch {

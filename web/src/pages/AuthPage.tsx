@@ -54,7 +54,7 @@ export function AuthPage({ mode, onAuthenticated }: AuthPageProps) {
             <BookOpen className="h-5 w-5" />
           </div>
           <h1 className="text-xl font-semibold tracking-tight">
-            {isSignup ? 'Create your Folio account' : 'Sign in to Folio'}
+            {isSignup ? 'Create your kibinotes account' : 'Sign in to kibinotes'}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {isSignup
@@ -135,7 +135,7 @@ export function AuthPage({ mode, onAuthenticated }: AuthPageProps) {
             </>
           ) : (
             <>
-              New to Folio?{' '}
+              New to kibinotes?{' '}
               <Link to="/signup" className="font-medium text-foreground hover:underline">
                 Create an account
               </Link>

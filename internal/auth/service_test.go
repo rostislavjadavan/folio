@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"folio/internal/auth"
-	"folio/internal/db"
+	"kibinotes/internal/auth"
+	"kibinotes/internal/db"
 )
 
 func setupAuthDB(t *testing.T) *auth.Service {

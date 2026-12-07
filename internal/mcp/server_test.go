@@ -9,12 +9,12 @@ import (
 	"strings"
 	"testing"
 
-	"folio/internal/apikeys"
-	"folio/internal/auth"
-	"folio/internal/db"
-	"folio/internal/documents"
-	"folio/internal/mcp"
-	"folio/internal/workspaces"
+	"kibinotes/internal/apikeys"
+	"kibinotes/internal/auth"
+	"kibinotes/internal/db"
+	"kibinotes/internal/documents"
+	"kibinotes/internal/mcp"
+	"kibinotes/internal/workspaces"
 )
 
 func setupMCP(t *testing.T) (*mcp.Server, *auth.Service, *workspaces.Repository, *documents.Repository, *apikeys.Repository) {
@@ -140,7 +140,7 @@ func TestMCPScopesAndBlockMutationFlow(t *testing.T) {
 		"method":  "initialize",
 		"params":  map[string]any{"protocolVersion": "2025-03-26"},
 	})
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"folio"`) {
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"kibinotes"`) {
 		t.Fatalf("unexpected initialize response: %d %s", rec.Code, rec.Body.String())
 	}
 
@@ -157,7 +157,7 @@ func TestMCPScopesAndBlockMutationFlow(t *testing.T) {
 		"jsonrpc": "2.0",
 		"id":      2,
 		"method":  "resources/read",
-		"params":  map[string]any{"uri": "folio://schema/blocks"},
+		"params":  map[string]any{"uri": "kibinotes://schema/blocks"},
 	})
 	if resRec.Code != http.StatusOK || !strings.Contains(resRec.Body.String(), "pageLink") {
 		t.Fatalf("expected schema resource with pageLink, got %d %s", resRec.Code, resRec.Body.String())

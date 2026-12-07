@@ -273,14 +273,14 @@ export function UserSettingsDialog({
   }
 
   const mcpSnippetToken =
-    revealedSecret && revealedSecret.allowMcp ? revealedSecret.secret : '<YOUR_FOLIO_KEY>'
+    revealedSecret && revealedSecret.allowMcp ? revealedSecret.secret : '<YOUR_KIBINOTES_KEY>'
 
   const mcpConfigJson = useMemo(
     () =>
       JSON.stringify(
         {
           mcpServers: {
-            folio: {
+            kibinotes: {
               url: mcpUrl,
               headers: {
                 Authorization: `Bearer ${mcpSnippetToken}`,
@@ -358,7 +358,7 @@ export function UserSettingsDialog({
             <div>
               <h3 className="text-sm font-medium">Appearance</h3>
               <p className="text-xs text-muted-foreground">
-                Choose how Folio looks on this browser.
+                Choose how kibinotes looks on this browser.
               </p>
             </div>
             <div
@@ -395,7 +395,7 @@ export function UserSettingsDialog({
             <div>
               <h3 className="text-sm font-medium">Session</h3>
               <p className="text-xs text-muted-foreground">
-                Sign out of Folio on this browser.
+                Sign out of kibinotes on this browser.
               </p>
             </div>
             <Button

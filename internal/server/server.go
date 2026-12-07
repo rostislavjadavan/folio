@@ -6,18 +6,18 @@ import (
 	"strings"
 	"time"
 
-	"folio/internal/apikeys"
-	"folio/internal/auth"
-	"folio/internal/documents"
-	"folio/internal/mcp"
-	"folio/internal/workspaces"
+	"kibinotes/internal/apikeys"
+	"kibinotes/internal/auth"
+	"kibinotes/internal/documents"
+	"kibinotes/internal/mcp"
+	"kibinotes/internal/workspaces"
 
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
 )
 
 const (
-	sessionCookieName = "folio_session"
+	sessionCookieName = "kibinotes_session"
 	userContextKey    = "auth_user"
 	apiKeyContextKey  = "auth_api_key"
 )
