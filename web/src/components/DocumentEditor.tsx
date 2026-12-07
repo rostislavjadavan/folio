@@ -49,7 +49,7 @@ export function DocumentEditor({
   const [title, setTitle] = useState(doc.title)
   const [icon, setIcon] = useState(doc.icon)
   const [pageLinkPickerOpen, setPageLinkPickerOpen] = useState(false)
-  const titleInputRef = useRef<HTMLInputElement>(null)
+  const titleInputRef = useRef<HTMLTextAreaElement>(null)
   const editorContainerRef = useRef<HTMLDivElement>(null)
   const initialContent = useMemo(() => parseInitialBlocks(doc.contentJson), [doc.contentJson])
 
@@ -67,6 +67,14 @@ export function DocumentEditor({
   } | null>(null)
   const timerRef = useRef<number | null>(null)
   const savingRef = useRef(false)
+
+  // Auto-resize title textarea to fit wrapped lines smoothly.
+  useEffect(() => {
+    const el = titleInputRef.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight}px`
+  }, [title])
 
   // Auto-focus title on freshly created untitled docs.
   useEffect(() => {
@@ -178,8 +186,9 @@ export function DocumentEditor({
   }, [onNavigateInternal])
 
   const handleTitleChange = (value: string) => {
-    setTitle(value)
-    const normalized = value.trim() || 'Untitled'
+    const singleLine = value.replace(/[\r\n]+/g, ' ')
+    setTitle(singleLine)
+    const normalized = singleLine.trim() || 'Untitled'
     onTitleLiveChange(doc.id, normalized)
     scheduleSave({ title: normalized })
   }
@@ -245,8 +254,8 @@ export function DocumentEditor({
   const hasIcon = hasCustomIcon(icon)
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-6 py-10 sm:px-12 sm:py-14">
-      <div className="group/header mb-4">
+    <div className="mx-auto w-full max-w-[900px] px-6 pb-28 pt-10 sm:px-14 sm:pt-14 md:px-20 md:pt-16">
+      <div className="group/header mb-6">
         {hasIcon ? (
           <div className="mb-3">
             <IconPicker value={icon} onSelect={handleIconSelect}>
@@ -254,19 +263,19 @@ export function DocumentEditor({
                 type="button"
                 title="Change icon"
                 aria-label="Change document icon"
-                className="flex h-14 w-14 items-center justify-center rounded-lg transition-colors hover:bg-accent cursor-pointer"
+                className="-ml-1.5 flex h-14 w-14 items-center justify-center rounded-xl transition-colors hover:bg-accent/80 cursor-pointer"
               >
                 <DocumentIcon icon={icon} className="h-11 w-11" />
               </button>
             </IconPicker>
           </div>
         ) : (
-          <div className="mb-1.5">
+          <div className="mb-1.5 h-6">
             <IconPicker value={icon} onSelect={handleIconSelect}>
               <button
                 type="button"
                 aria-label="Add icon"
-                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground opacity-60 transition-opacity hover:bg-accent hover:text-foreground hover:opacity-100 group-hover/header:opacity-100 cursor-pointer"
+                className="-ml-2 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground opacity-0 transition-opacity hover:bg-accent/80 hover:text-foreground hover:opacity-100 group-hover/header:opacity-100 focus-visible:opacity-100 cursor-pointer"
               >
                 <SmilePlus className="h-3.5 w-3.5" />
                 Add icon
@@ -275,9 +284,9 @@ export function DocumentEditor({
           </div>
         )}
 
-        <input
+        <textarea
           ref={titleInputRef}
-          type="text"
+          rows={1}
           value={title}
           maxLength={200}
           onChange={(e) => handleTitleChange(e.target.value)}
@@ -289,7 +298,7 @@ export function DocumentEditor({
           }}
           placeholder="Untitled"
           aria-label="Document title"
-          className="w-full bg-transparent text-3xl font-bold tracking-tight text-foreground outline-none placeholder:text-muted-foreground/50 sm:text-4xl"
+          className="block w-full resize-none overflow-hidden bg-transparent text-[2rem] font-bold leading-[1.18] tracking-[-0.03em] text-foreground outline-none placeholder:text-muted-foreground/40 sm:text-[2.35rem]"
         />
       </div>
       <div ref={editorContainerRef} className="folio-editor">

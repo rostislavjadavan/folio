@@ -87,10 +87,10 @@ export const PageLinkInline = createReactInlineContentSpec(
                   : `Open ${target?.title || displayTitle}`
               }
               className={cn(
-                'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[0.94em] font-medium transition-colors align-baseline',
+                'inline-flex items-center gap-1.5 rounded-[5px] px-1.5 py-[1px] text-[0.94em] font-medium transition-colors align-baseline',
                 missing
                   ? 'cursor-not-allowed bg-muted/60 text-muted-foreground line-through'
-                  : 'cursor-pointer bg-accent/65 text-foreground hover:bg-accent',
+                  : 'cursor-pointer bg-muted/75 text-foreground hover:bg-accent',
               )}
             >
               {showIcon && (
@@ -100,7 +100,7 @@ export const PageLinkInline = createReactInlineContentSpec(
                   className="size-3.5 shrink-0"
                 />
               )}
-              <span className="underline decoration-muted-foreground/50 underline-offset-2">
+              <span className="underline decoration-foreground/25 underline-offset-[3px] transition-colors group-hover/pagelink:decoration-foreground/55">
                 {displayTitle}
               </span>
             </button>
@@ -109,9 +109,9 @@ export const PageLinkInline = createReactInlineContentSpec(
               onClick={openEdit}
               title="Customize link text or icon"
               aria-label={`Edit link to ${displayTitle}`}
-              className="ml-0.5 inline-flex h-5 w-5 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-foreground group-hover/pagelink:opacity-100 focus-visible:opacity-100 cursor-pointer"
+              className="inline-flex h-5 w-0 overflow-hidden items-center justify-center rounded text-muted-foreground opacity-0 pointer-events-none transition-all duration-150 hover:bg-accent hover:text-foreground group-hover/pagelink:ml-0.5 group-hover/pagelink:w-5 group-hover/pagelink:opacity-100 group-hover/pagelink:pointer-events-auto focus-visible:ml-0.5 focus-visible:w-5 focus-visible:opacity-100 focus-visible:pointer-events-auto cursor-pointer"
             >
-              <Pencil className="size-3" />
+              <Pencil className="size-3 shrink-0" />
             </button>
           </span>
 

@@ -37,7 +37,7 @@ Bootstrapped from `../mosaic-stack-starter`, Folio keeps a self-contained single
 ## 3. Frontend (`web/`)
 
 - **Core:** React 19, TypeScript, Vite 8 (`web/src/`).
-- **Styling & UI:** Tailwind CSS v4 (`@tailwindcss/vite`), shadcn/ui theme tokens and primitives (`components/ui/button.tsx`, `input.tsx`, `dialog.tsx` rendered via `createPortal(..., document.body)` so modals always overlay the full viewport), and `lucide-react` UI icons.
+- **Styling & UI:** Tailwind CSS v4 (`@tailwindcss/vite`), self-hosted variable fonts (`@fontsource-variable/inter` with optical sizing and true italics + `@fontsource-variable/jetbrains-mono`), shadcn/ui theme tokens and primitives (`components/ui/button.tsx`, `input.tsx`, `dialog.tsx` rendered via `createPortal(..., document.body)` so modals always overlay the full viewport), and `lucide-react` UI icons.
 - **Block Editor:** `@blocknote/core`, `@blocknote/react`, `@blocknote/shadcn`, and `@blocknote/code-block` (Shiki), configured with a custom `folioSchema` in `web/src/lib/blocks.ts` that omits media blocks (`image`, `video`, `audio`, `file`).
 - **Offline Icon System (`web/src/components/DocumentIcon.tsx`):** `@iconify/react/offline` (`addCollection`, zero external CDN requests) with dynamic `import()` code-splitting for:
   - `@iconify-json/fluent-emoji-flat`

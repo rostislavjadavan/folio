@@ -1,55 +1,96 @@
 @import "tailwindcss";
 @source "../node_modules/@blocknote/shadcn";
-@import "@blocknote/core/fonts/inter.css";
+@import "@fontsource-variable/inter/opsz.css";
+@import "@fontsource-variable/inter/opsz-italic.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
 @import "@blocknote/shadcn/style.css";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Warm, paper-like light palette inspired by Notion & Capacities */
   --background: oklch(1 0 0);
-  --foreground: oklch(0.21 0.006 285.885);
+  --foreground: oklch(0.245 0.006 75);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.006 285.885);
+  --card-foreground: oklch(0.245 0.006 75);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.006 285.885);
-  --primary: oklch(0.24 0.008 285.885);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.965 0.002 90);
-  --secondary-foreground: oklch(0.24 0.008 285.885);
-  --muted: oklch(0.965 0.002 90);
-  --muted-foreground: oklch(0.52 0.01 285);
-  --accent: oklch(0.955 0.003 90);
-  --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.915 0.004 90);
-  --input: oklch(0.9 0.004 90);
-  --ring: oklch(0.6 0.015 260);
-  --sidebar: oklch(0.975 0.002 90);
+  --popover-foreground: oklch(0.245 0.006 75);
+  --primary: oklch(0.245 0.006 75);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.968 0.003 80);
+  --secondary-foreground: oklch(0.245 0.006 75);
+  --muted: oklch(0.966 0.003 80);
+  --muted-foreground: oklch(0.54 0.008 75);
+  --accent: oklch(0.954 0.004 80);
+  --accent-foreground: oklch(0.22 0.006 75);
+  --destructive: oklch(0.56 0.21 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.922 0.004 80);
+  --input: oklch(0.895 0.004 80);
+  --ring: oklch(0.6 0.09 250);
+  --sidebar: oklch(0.984 0.0025 80);
   --radius: 0.5rem;
+
+  /* Editor content semantic tokens */
+  --code-surface: oklch(0.974 0.003 85);
+  --code-border: oklch(0.922 0.004 85);
+  --code-text: oklch(0.27 0.007 75);
+  --code-inline-bg: oklch(0.956 0.004 80);
+  --code-inline-border: oklch(0.908 0.005 80);
+  --code-inline-text: oklch(0.32 0.012 260);
+  --link: oklch(0.50 0.13 254);
+  --link-underline: oklch(0.50 0.13 254 / 0.32);
+  --table-header-bg: oklch(0.974 0.003 80);
+  --table-border: oklch(0.908 0.004 80);
+  --quote-border: oklch(0.82 0.006 80);
+  --quote-text: oklch(0.41 0.008 75);
+  --checkbox-border: oklch(0.76 0.006 80);
+  --checkbox-checked-bg: oklch(0.28 0.008 75);
+  --checkbox-checked-fg: #ffffff;
 }
 
 .dark {
-  --background: oklch(0.165 0.004 285);
-  --foreground: oklch(0.93 0.004 285);
-  --card: oklch(0.19 0.005 285);
-  --card-foreground: oklch(0.93 0.004 285);
-  --popover: oklch(0.19 0.005 285);
-  --popover-foreground: oklch(0.93 0.004 285);
-  --primary: oklch(0.93 0.004 285);
-  --primary-foreground: oklch(0.165 0.004 285);
-  --secondary: oklch(0.24 0.006 285);
-  --secondary-foreground: oklch(0.93 0.004 285);
-  --muted: oklch(0.24 0.006 285);
-  --muted-foreground: oklch(0.66 0.01 285);
-  --accent: oklch(0.25 0.006 285);
-  --accent-foreground: oklch(0.95 0.004 285);
-  --destructive: oklch(0.63 0.22 25);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.27 0.006 285);
-  --input: oklch(0.27 0.006 285);
-  --ring: oklch(0.55 0.015 260);
-  --sidebar: oklch(0.145 0.004 285);
+  /* Calm, warm graphite dark palette (never harsh pitch black) */
+  --background: oklch(0.215 0.003 265);
+  --foreground: oklch(0.925 0.004 80);
+  --card: oklch(0.238 0.004 265);
+  --card-foreground: oklch(0.925 0.004 80);
+  --popover: oklch(0.245 0.004 265);
+  --popover-foreground: oklch(0.925 0.004 80);
+  --primary: oklch(0.925 0.004 80);
+  --primary-foreground: oklch(0.215 0.003 265);
+  --secondary: oklch(0.268 0.005 265);
+  --secondary-foreground: oklch(0.925 0.004 80);
+  --muted: oklch(0.262 0.004 265);
+  --muted-foreground: oklch(0.655 0.007 80);
+  --accent: oklch(0.275 0.005 265);
+  --accent-foreground: oklch(0.95 0.004 80);
+  --destructive: oklch(0.65 0.19 24);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.295 0.005 265);
+  --input: oklch(0.315 0.005 265);
+  --ring: oklch(0.62 0.10 250);
+  --sidebar: oklch(0.188 0.003 265);
+
+  /* Editor content semantic tokens (dark) */
+  --code-surface: oklch(0.242 0.004 265);
+  --code-border: oklch(0.305 0.005 265);
+  --code-text: oklch(0.88 0.005 80);
+  --code-inline-bg: oklch(0.272 0.005 265);
+  --code-inline-border: oklch(0.332 0.006 265);
+  --code-inline-text: oklch(0.88 0.008 80);
+  --link: oklch(0.74 0.115 250);
+  --link-underline: oklch(0.74 0.115 250 / 0.36);
+  --table-header-bg: oklch(0.248 0.004 265);
+  --table-border: oklch(0.305 0.005 265);
+  --quote-border: oklch(0.42 0.006 265);
+  --quote-text: oklch(0.76 0.006 80);
+  --checkbox-border: oklch(0.45 0.006 265);
+  --checkbox-checked-bg: oklch(0.86 0.006 80);
+  --checkbox-checked-fg: #1a1a1c;
 }
 
 @theme inline {
@@ -93,43 +134,469 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Subtle, low-profile scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: oklch(0.75 0.004 80 / 0.45) transparent;
+  }
+
+  .dark * {
+    scrollbar-color: oklch(0.45 0.005 265 / 0.5) transparent;
   }
 }
 
-/* Align BlockNote canvas seamlessly with Folio page container */
+/* ==========================================================================
+   BlockNote Theme Mapping & Editorial Content Polish
+   ========================================================================== */
+
+.folio-editor .bn-root {
+  --bn-font-family: var(--font-sans);
+  --bn-border-radius: 8px;
+
+  --bn-colors-editor-text: var(--foreground);
+  --bn-colors-editor-background: transparent;
+  --bn-colors-menu-text: var(--popover-foreground);
+  --bn-colors-menu-background: var(--popover);
+  --bn-colors-tooltip-text: var(--popover-foreground);
+  --bn-colors-tooltip-background: var(--muted);
+  --bn-colors-hovered-text: var(--accent-foreground);
+  --bn-colors-hovered-background: var(--accent);
+  --bn-colors-selected-text: var(--primary-foreground);
+  --bn-colors-selected-background: var(--primary);
+  --bn-colors-disabled-text: var(--muted-foreground);
+  --bn-colors-disabled-background: var(--muted);
+  --bn-colors-shadow: rgb(0 0 0 / 0.08);
+  --bn-colors-border: var(--border);
+  --bn-colors-side-menu: oklch(0.68 0.006 80);
+
+  /* Calm, paper-friendly light highlights */
+  --bn-colors-highlights-gray-text: #787774;
+  --bn-colors-highlights-gray-background: #f1f1ef;
+  --bn-colors-highlights-brown-text: #86634d;
+  --bn-colors-highlights-brown-background: #f4eeee;
+  --bn-colors-highlights-red-text: #c4453c;
+  --bn-colors-highlights-red-background: #fdeceb;
+  --bn-colors-highlights-orange-text: #c26d1c;
+  --bn-colors-highlights-orange-background: #faecdd;
+  --bn-colors-highlights-yellow-text: #a97c09;
+  --bn-colors-highlights-yellow-background: #fbf3db;
+  --bn-colors-highlights-green-text: #3b7a5e;
+  --bn-colors-highlights-green-background: #edf5f0;
+  --bn-colors-highlights-blue-text: #2a6ea6;
+  --bn-colors-highlights-blue-background: #e9f2f9;
+  --bn-colors-highlights-purple-text: #754ea8;
+  --bn-colors-highlights-purple-background: #f3eef9;
+  --bn-colors-highlights-pink-text: #b24079;
+  --bn-colors-highlights-pink-background: #f9ecf3;
+}
+
+.folio-editor .bn-root[data-color-scheme="dark"] {
+  --bn-colors-shadow: rgb(0 0 0 / 0.35);
+  --bn-colors-side-menu: oklch(0.50 0.006 265);
+
+  /* Soft, low-glare dark highlights */
+  --bn-colors-highlights-gray-text: #9f9d98;
+  --bn-colors-highlights-gray-background: #2c2c2f;
+  --bn-colors-highlights-brown-text: #b58d75;
+  --bn-colors-highlights-brown-background: #332924;
+  --bn-colors-highlights-red-text: #e47a73;
+  --bn-colors-highlights-red-background: #3b2424;
+  --bn-colors-highlights-orange-text: #df944d;
+  --bn-colors-highlights-orange-background: #392a1e;
+  --bn-colors-highlights-yellow-text: #d7b14a;
+  --bn-colors-highlights-yellow-background: #362f1c;
+  --bn-colors-highlights-green-text: #6eb393;
+  --bn-colors-highlights-green-background: #1f322a;
+  --bn-colors-highlights-blue-text: #6ea8dc;
+  --bn-colors-highlights-blue-background: #1e2d3b;
+  --bn-colors-highlights-purple-text: #aa84dc;
+  --bn-colors-highlights-purple-background: #2d243a;
+  --bn-colors-highlights-pink-text: #d878a8;
+  --bn-colors-highlights-pink-background: #38232f;
+}
+
+/* Base editor canvas & editorial typography */
 .folio-editor .bn-editor {
   background-color: transparent !important;
   padding-inline: 0 !important;
-  min-height: 50vh;
+  min-height: 55vh;
+  color: var(--foreground);
 }
 
-.folio-editor .bn-root {
-  --bn-colors-editor-background: transparent;
+.folio-editor .bn-default-styles {
+  font-family: var(--font-sans);
+  font-size: 0.96875rem; /* 15.5px — calm editorial reading size */
+  font-weight: 400;
+  letter-spacing: -0.006em;
+  font-optical-sizing: auto;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* Match code block and inline code typography to surrounding body text */
+.folio-editor .bn-block-outer {
+  line-height: 1.68;
+}
+
+.folio-editor .bn-block-content {
+  padding: 3.5px 0;
+}
+
+/* Gentle breathing room between paragraphs */
+.folio-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="paragraph"])
+  + .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="paragraph"]) {
+  margin-top: 0.35rem;
+}
+
+/* Balanced, refined heading hierarchy (always subordinate to page title) */
+.folio-editor [data-content-type="heading"] {
+  --level: 1.625rem; /* H1: 26px */
+  padding-top: 0;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  color: var(--foreground);
+}
+
+.folio-editor [data-content-type="heading"][data-level="2"] {
+  --level: 1.3125rem; /* H2: 21px */
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.folio-editor [data-content-type="heading"][data-level="3"] {
+  --level: 1.09375rem; /* H3: 17.5px */
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+}
+
+.folio-editor [data-content-type="heading"][data-level="4"] {
+  --level: 0.975rem;
+  line-height: 1.45;
+  letter-spacing: -0.008em;
+}
+
+.folio-editor [data-content-type="heading"][data-level="5"] {
+  --level: 0.9rem;
+}
+
+.folio-editor [data-content-type="heading"][data-level="6"] {
+  --level: 0.84rem;
+}
+
+.folio-editor [data-prev-level="1"] { --prev-level: 1.625rem; }
+.folio-editor [data-prev-level="2"] { --prev-level: 1.3125rem; }
+.folio-editor [data-prev-level="3"] { --prev-level: 1.09375rem; }
+.folio-editor [data-prev-level="4"] { --prev-level: 0.975rem; }
+.folio-editor [data-prev-level="5"] { --prev-level: 0.9rem; }
+.folio-editor [data-prev-level="6"] { --prev-level: 0.84rem; }
+
+/* Refine heading weights so they look crisp and editorial rather than heavy */
+.folio-editor .bn-block-content[data-content-type="heading"] {
+  font-weight: 650 !important;
+}
+
+.folio-editor .bn-block-content[data-content-type="heading"][data-level="2"] {
+  font-weight: 620 !important;
+}
+
+.folio-editor .bn-block-content[data-content-type="heading"][data-level="3"],
+.folio-editor .bn-block-content[data-content-type="heading"][data-level="4"] {
+  font-weight: 600 !important;
+}
+
+/* Heading top & bottom rhythm via block-outer so side menu stays centered on text */
+.folio-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="heading"]) {
+  margin-top: 1.65rem;
+  margin-bottom: 0.2rem;
+}
+
+.folio-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="heading"][data-level="2"]) {
+  margin-top: 1.45rem;
+  margin-bottom: 0.15rem;
+}
+
+.folio-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="heading"][data-level="3"]) {
+  margin-top: 1.15rem;
+  margin-bottom: 0.1rem;
+}
+
+/* Keep the very first block snug under the page title */
+.folio-editor .bn-editor > .bn-block-group > .bn-block-outer:first-child {
+  margin-top: 0;
+}
+
+/* Bold emphasis slightly refined for Inter Variable */
+.folio-editor .bn-inline-content strong,
+.folio-editor .bn-inline-content b {
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Subtle Code Blocks (Light & Dark aware with Shiki)
+   ========================================================================== */
+
+.folio-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="codeBlock"]) {
+  margin: 0.65rem 0;
+}
+
+.folio-editor .bn-block-content[data-content-type="codeBlock"] {
+  background-color: var(--code-surface);
+  color: var(--code-text);
+  border: 1px solid var(--code-border);
+  border-radius: 10px;
+  padding: 0;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.folio-editor .bn-block-content[data-content-type="codeBlock"]:focus-within {
+  border-color: color-mix(in oklch, var(--ring) 45%, var(--code-border));
+}
+
 .folio-editor .bn-block-content[data-content-type="codeBlock"] > pre {
-  font-size: 0.84rem;
-  line-height: 1.55;
-  padding: 1.75rem 1.125rem 1rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --bn-suggestion-surface: var(--code-surface);
+  font-family: var(--font-mono);
+  font-size: 0.825rem;
+  line-height: 1.65;
+  padding: 2.15rem 1.25rem 1.15rem;
+  tab-size: 2;
+  letter-spacing: -0.01em;
 }
 
+/* Switch Shiki token palette cleanly between light and dark themes */
+.folio-editor .bn-block-content[data-content-type="codeBlock"] .shiki {
+  color: var(--bn-suggestion-token-color, var(--shiki-light));
+}
+
+.dark .folio-editor .bn-block-content[data-content-type="codeBlock"] .shiki {
+  color: var(--bn-suggestion-token-color, var(--shiki-dark));
+}
+
+/* Subtle, always-legible language badge */
 .folio-editor .bn-block-content[data-content-type="codeBlock"] > div > select {
+  font-family: var(--font-sans);
   font-size: 0.72rem;
-  top: 6px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  opacity: 0.68;
+  top: 8px;
   left: 14px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background-color: transparent;
+  transition: opacity 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
-.folio-editor .bn-inline-content code {
-  font-size: 0.875em;
-  padding: 0.12em 0.35em;
-  border-radius: 4px;
-  background-color: var(--muted);
+.folio-editor .bn-block-content[data-content-type="codeBlock"]:hover > div > select,
+.folio-editor .bn-block-content[data-content-type="codeBlock"] > div > select:focus {
+  opacity: 1;
+  color: var(--foreground);
+  background-color: var(--accent);
+  transition-delay: 0s;
 }
+
+.folio-editor .bn-block-content[data-content-type="codeBlock"] > div > select > option {
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+}
+
+/* Inline code pill */
+.folio-editor .bn-inline-content code {
+  font-family: var(--font-mono);
+  font-size: 0.835em;
+  font-weight: 450;
+  padding: 0.14em 0.42em;
+  border-radius: 5px;
+  background-color: var(--code-inline-bg);
+  border: 1px solid var(--code-inline-border);
+  color: var(--code-inline-text);
+  letter-spacing: -0.01em;
+}
+
+/* ==========================================================================
+   Links
+   ========================================================================== */
 
 .folio-editor .bn-editor a,
 .folio-editor .bn-editor a * {
   cursor: pointer;
+}
+
+.folio-editor .bn-editor a {
+  color: var(--link) !important;
+  text-decoration: underline !important;
+  text-decoration-color: var(--link-underline) !important;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 0.15s ease;
+}
+
+.folio-editor .bn-editor a:hover {
+  text-decoration-color: var(--link) !important;
+}
+
+/* ==========================================================================
+   Lists, Checklists & Nesting Guides
+   ========================================================================== */
+
+.folio-editor .bn-block-content[data-content-type="bulletListItem"]:before,
+.folio-editor .bn-block-content[data-content-type="numberedListItem"]:before {
+  min-width: 22px;
+  padding-right: 6px;
+  justify-content: flex-start;
+  padding-left: 2px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.folio-editor .bn-block-content[data-content-type="bulletListItem"]:before {
+  font-size: 1.05em;
+  line-height: 1.55;
+}
+
+.folio-editor .bn-block-group .bn-block-group {
+  margin-left: 22px;
+}
+
+.folio-editor .bn-block-group .bn-block:not(:has(.bn-toggle-wrapper)) .bn-block-group .bn-block-outer:not([data-prev-depth-changed])::before {
+  left: -17px;
+  border-left: 1px solid var(--border);
+  opacity: 0.85;
+}
+
+/* Custom crisp checkboxes (Notion / Capacities style) */
+.folio-editor .bn-block-content[data-content-type="checkListItem"] > div:has(> input) {
+  display: flex;
+  align-items: center;
+  height: 1.68em;
+}
+
+.folio-editor .bn-block-content[data-content-type="checkListItem"] > div > input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  margin-left: 1px;
+  margin-right: 10px;
+  border-radius: 4px;
+  border: 1.5px solid var(--checkbox-border);
+  background-color: transparent;
+  cursor: pointer;
+  display: inline-grid;
+  place-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.folio-editor .bn-block-content[data-content-type="checkListItem"] > div > input[type="checkbox"]:hover {
+  border-color: var(--foreground);
+}
+
+.folio-editor .bn-block-content[data-content-type="checkListItem"] > div > input[type="checkbox"]:checked {
+  background-color: var(--checkbox-checked-bg);
+  border-color: var(--checkbox-checked-bg);
+}
+
+.folio-editor .bn-block-content[data-content-type="checkListItem"] > div > input[type="checkbox"]:checked::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background-color: var(--checkbox-checked-fg);
+  clip-path: polygon(14% 48%, 4% 58%, 42% 94%, 96% 24%, 85% 14%, 41% 71%);
+}
+
+.folio-editor .bn-block-content[data-content-type="checkListItem"][data-checked="true"] .bn-inline-content {
+  color: var(--muted-foreground);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklch, var(--muted-foreground) 60%, transparent);
+}
+
+/* ==========================================================================
+   Blockquotes & Dividers
+   ========================================================================== */
+
+.folio-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="quote"]) {
+  margin: 0.55rem 0;
+}
+
+.folio-editor [data-content-type="quote"] blockquote {
+  color: var(--quote-text);
+  border-left: 2.5px solid var(--quote-border);
+  margin: 0;
+  padding: 2px 0 2px 1.05rem;
+}
+
+.folio-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="divider"]) {
+  margin: 0.75rem 0;
+}
+
+.folio-editor [data-content-type="divider"] hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 0.5rem 0;
+}
+
+/* ==========================================================================
+   Tables
+   ========================================================================== */
+
+.folio-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="table"]) {
+  margin: 0.65rem 0;
+}
+
+.folio-editor .bn-editor [data-content-type="table"] .tableWrapper {
+  margin-left: calc(-1 * var(--bn-table-handle-size));
+  width: calc(100% + var(--bn-table-handle-size));
+}
+
+.folio-editor .bn-editor [data-content-type="table"] table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.folio-editor .bn-editor [data-content-type="table"] th,
+.folio-editor .bn-editor [data-content-type="table"] td {
+  border: 1px solid var(--table-border);
+  padding: 8px 12px;
+  vertical-align: top;
+}
+
+.folio-editor .bn-editor [data-content-type="table"] th {
+  background-color: var(--table-header-bg);
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+/* ==========================================================================
+   Placeholders, Side Menu & Floating Menus
+   ========================================================================== */
+
+.folio-editor .bn-block-content:has(.ProseMirror-trailingBreak:only-child):after {
+  color: color-mix(in oklch, var(--muted-foreground) 55%, transparent);
+  font-style: normal;
+}
+
+.folio-editor .bn-side-menu {
+  opacity: 0.65;
+  transition: opacity 0.15s ease;
+}
+
+.folio-editor .bn-side-menu:hover {
+  opacity: 1;
+}
+
+.folio-editor .bn-shadcn .bn-suggestion-menu,
+.folio-editor .bn-shadcn .bn-toolbar {
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 24px -4px rgb(0 0 0 / 0.1), 0 2px 6px -1px rgb(0 0 0 / 0.05);
+}
+
+.dark .folio-editor .bn-shadcn .bn-suggestion-menu,
+.dark .folio-editor .bn-shadcn .bn-toolbar {
+  box-shadow: 0 10px 28px -4px rgb(0 0 0 / 0.45), 0 2px 8px -1px rgb(0 0 0 / 0.3);
 }

@@ -394,11 +394,11 @@ export function WorkspacePage({
       {/* Left Sidebar */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-30 flex w-64 shrink-0 flex-col border-r bg-sidebar transition-transform duration-150 md:static md:translate-x-0',
+          'fixed inset-y-0 left-0 z-30 flex w-[248px] shrink-0 flex-col border-r border-border/60 bg-sidebar transition-transform duration-150 md:static md:translate-x-0',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full md:hidden',
         )}
       >
-        <div className="flex items-center gap-1 border-b px-2.5 py-2">
+        <div className="flex items-center gap-1 px-2.5 pb-1.5 pt-2.5">
           <div className="min-w-0 flex-1">
             <WorkspaceSwitcher
               workspaces={workspaces}
@@ -417,23 +417,23 @@ export function WorkspacePage({
             aria-label="Collapse sidebar"
             title="Collapse sidebar"
             onClick={() => setSidebarOpen(false)}
-            className="shrink-0 text-muted-foreground"
+            className="shrink-0 text-muted-foreground/75 hover:text-foreground"
           >
             <PanelLeftClose className="h-4 w-4" />
           </Button>
         </div>
 
-        <div className="space-y-1 px-2.5 py-2">
+        <div className="space-y-0.5 px-2.5 py-1.5">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
+            className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-[13.5px] text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground cursor-pointer"
           >
             <span className="flex items-center gap-2">
               <Search className="h-3.5 w-3.5" />
               Search
             </span>
-            <kbd className="rounded border bg-background px-1.5 py-0.5 text-[10px] font-medium">
+            <kbd className="rounded border border-border/75 bg-background/75 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground/80">
               ⌘K
             </kbd>
           </button>
@@ -442,7 +442,7 @@ export function WorkspacePage({
             <button
               type="button"
               onClick={() => void handleCreateChild(rootDoc.id)}
-              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
+              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[13.5px] text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               New page
@@ -450,7 +450,7 @@ export function WorkspacePage({
           )}
         </div>
 
-        <div className="px-4 pb-1 pt-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+        <div className="px-4 pb-1 pt-3 text-[11px] font-medium uppercase tracking-[0.05em] text-muted-foreground/70">
           Pages
         </div>
 
@@ -477,7 +477,7 @@ export function WorkspacePage({
           )}
         </div>
 
-        <div className="space-y-1 border-t p-2">
+        <div className="space-y-0.5 border-t border-border/50 p-2">
           <button
             type="button"
             onClick={() => setTrashOpen(true)}
@@ -511,8 +511,8 @@ export function WorkspacePage({
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b px-3 sm:px-4">
-          <div className="flex min-w-0 items-center gap-2">
+        <header className="flex h-11 shrink-0 items-center justify-between gap-3 bg-background/90 px-3 backdrop-blur-sm sm:px-5">
+          <div className="flex min-w-0 items-center gap-1.5">
             {!sidebarOpen && (
               <Button
                 variant="ghost"
@@ -526,16 +526,16 @@ export function WorkspacePage({
               </Button>
             )}
 
-            <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1 text-sm">
+            <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-0.5 text-[13px]">
               {breadcrumbs.map((crumb, idx) => {
                 const isLast = idx === breadcrumbs.length - 1
                 return (
-                  <div key={crumb.id} className="flex min-w-0 items-center gap-1">
+                  <div key={crumb.id} className="flex min-w-0 items-center gap-0.5">
                     {idx > 0 && (
-                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
+                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/45" />
                     )}
                     {isLast ? (
-                      <span className="flex min-w-0 items-center gap-1.5 font-medium text-foreground">
+                      <span className="flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 font-medium text-foreground/90">
                         {crumb.icon && (
                           <DocumentIcon icon={crumb.icon} isRoot={crumb.isRoot} />
                         )}
@@ -547,7 +547,7 @@ export function WorkspacePage({
                         onClick={() =>
                           workspaceId && void navigateToDoc(workspaceId, crumb.id)
                         }
-                        className="flex min-w-0 items-center gap-1.5 text-muted-foreground hover:text-foreground cursor-pointer"
+                        className="flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground cursor-pointer"
                       >
                         {crumb.icon && (
                           <DocumentIcon icon={crumb.icon} isRoot={crumb.isRoot} />
@@ -561,16 +561,16 @@ export function WorkspacePage({
             </nav>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+          <div className="flex shrink-0 items-center gap-2 text-[12px] text-muted-foreground/70">
             {saveState === 'saving' && (
               <span className="flex items-center gap-1.5">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 Saving…
               </span>
             )}
-            {saveState === 'unsaved' && <span>Unsaved changes</span>}
+            {saveState === 'unsaved' && <span>Unsaved</span>}
             {saveState === 'saved' && activeDoc && (
-              <span className="flex items-center gap-1 text-muted-foreground/80">
+              <span className="flex items-center gap-1 text-muted-foreground/60">
                 <Check className="h-3.5 w-3.5" />
                 Saved
               </span>
@@ -603,7 +603,7 @@ export function WorkspacePage({
 
         <main className="min-h-0 flex-1 overflow-y-auto">
           {loadingDoc ? (
-            <div className="mx-auto flex max-w-3xl items-center gap-2 px-12 py-16 text-sm text-muted-foreground">
+            <div className="mx-auto flex w-full max-w-[900px] items-center gap-2 px-6 py-16 text-sm text-muted-foreground sm:px-14 md:px-20">
               <Loader2 className="h-4 w-4 animate-spin" />
               Loading document…
             </div>
@@ -626,7 +626,7 @@ export function WorkspacePage({
               }}
             />
           ) : (
-            <div className="mx-auto max-w-3xl px-12 py-16 text-sm text-muted-foreground">
+            <div className="mx-auto w-full max-w-[900px] px-6 py-16 text-sm text-muted-foreground sm:px-14 md:px-20">
               Select a document from the sidebar.
             </div>
           )}

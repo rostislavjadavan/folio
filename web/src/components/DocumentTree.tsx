@@ -387,10 +387,10 @@ function TreeNode({
         data-tree-doc-id={node.id}
         style={{ paddingLeft }}
         className={cn(
-          'group relative flex items-center gap-1 rounded-md py-1 pr-1 text-sm transition-colors select-none',
+          'group relative flex items-center gap-1.5 rounded-md py-[5px] pr-1.5 text-[13.5px] leading-[1.35] transition-colors select-none',
           isActive
-            ? 'bg-accent font-medium text-accent-foreground'
-            : 'text-foreground/85 hover:bg-accent/60',
+            ? 'bg-accent/90 font-medium text-foreground'
+            : 'text-foreground/78 hover:bg-accent/55 hover:text-foreground',
           isOverInside && draggingId && !isBlocked && 'ring-2 ring-blue-500/80 bg-blue-500/10',
         )}
       >
