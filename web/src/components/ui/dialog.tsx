@@ -38,7 +38,7 @@ export function Dialog({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 p-4 pt-[12vh] backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/45 p-4 pt-[6vh] pb-6 backdrop-blur-[1px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onOpenChange(false)
       }}
@@ -47,12 +47,12 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         className={cn(
-          'relative w-full max-w-md rounded-lg border bg-popover text-popover-foreground shadow-lg',
+          'relative flex max-h-[88vh] w-full max-w-md flex-col rounded-lg border bg-popover text-popover-foreground shadow-lg',
           className,
         )}
       >
         {!hideHeader && (
-          <div className="flex items-start justify-between border-b px-5 py-4">
+          <div className="flex shrink-0 items-start justify-between border-b px-5 py-4">
             <div>
               {title && <h2 className="text-base font-semibold leading-tight">{title}</h2>}
               {description && (
@@ -69,7 +69,7 @@ export function Dialog({
             </button>
           </div>
         )}
-        <div className={cn(!hideHeader && 'p-5')}>{children}</div>
+        <div className={cn('min-h-0 overflow-y-auto', !hideHeader && 'p-5')}>{children}</div>
       </div>
     </div>,
     document.body,

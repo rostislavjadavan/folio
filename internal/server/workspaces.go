@@ -15,10 +15,22 @@ func (a *App) handleListWorkspaces(c echo.Context) error {
 	if err != nil {
 		return err
 	}
+	if key := currentAPIKey(c); key != nil && !key.AllWorkspaces {
+		filtered := make([]workspaces.Workspace, 0, len(items))
+		for _, ws := range items {
+			if key.CanAccessWorkspace(ws.ID) {
+				filtered = append(filtered, ws)
+			}
+		}
+		items = filtered
+	}
 	return c.JSON(http.StatusOK, map[string]any{"workspaces": items})
 }
 
 func (a *App) handleCreateWorkspace(c echo.Context) error {
+	if key := currentAPIKey(c); key != nil && !key.AllWorkspaces {
+		return echo.NewHTTPError(http.StatusForbidden, "API key scoped to specific workspaces cannot create workspaces")
+	}
 	var input struct {
 		Name string `json:"name"`
 	}

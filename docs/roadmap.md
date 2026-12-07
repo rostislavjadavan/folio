@@ -8,7 +8,6 @@
 - MIME type & size validation, raised Echo body limit for upload routes, and orphan cleanup on permanent document/workspace deletion.
 
 ### Upcoming & Backlog
-- **User settings extensions:** Personal API tokens and MCP server settings/endpoint.
 - **Document version history:** Point-in-time snapshots and diff/restore.
 - **Databases / structured views:** Table/board/list collections inside workspaces.
 - **Collaboration:** Multi-user workspace sharing, invitations, and real-time sync.
@@ -28,4 +27,5 @@
 - **2026-12-05 — Trash:** Added migration `4` (`documents.deleted_at`), soft-delete into Trash with FTS cleanup, Trash API endpoints (`list`, `restore`, `permanentDelete`, `empty`), 30-day automatic purge worker, and a searchable **Trash** modal with restore, permanent delete, and Empty trash controls.
 - **2026-12-05 — Docs restructure:** Moved monolithic `spec.md` into focused documents under `./docs/`.
 - **2026-12-05 — Internal Page Links & Link UX:** Fixed pointer cursor on editor links and intercepted same-origin `/w/...` clicks for same-tab SPA navigation; added custom `pageLink` inline content spec and `/link` (`/page`) slash command modal with workspace page search, live target icon/title rendering, optional custom text, icon toggle, and inline pill editing.
+- **2026-12-05 — REST API & Streamable HTTP MCP:** Added migration `5` (`api_keys`, `api_key_workspaces`), `internal/blocks` (canonical `Block[]` JSON Schema, UUID normalization, server-side FTS text extraction, surgical `append`/`insert`/`update`/`delete` block mutations), `internal/apikeys` (SHA-256 hashed `flk_...` Bearer keys scoped by API/MCP, read/write, and specific or all-including-future workspaces), dual session/Bearer auth on `/api/*` plus `/api/schema/blocks` and `/blocks` mutation endpoint, Streamable HTTP MCP server at `/mcp`, and the **API & MCP** tab in User Settings.
 - **2026-12-07 — Editorial Design & Content Polish:** Bundled self-hosted `Inter Variable` (with optical sizing and true italics) and `JetBrains Mono Variable`; tuned warm light and graphite dark palettes and mapped all BlockNote theme/highlight variables; redesigned code blocks to use subtle theme-aware surfaces with light/dark Shiki syntax tokens; calibrated heading hierarchy, editorial line-height, custom checkboxes, flush-aligned tables, link styling, auto-wrapping page title, compact inline page links without trailing hover gaps, generous horizontal canvas gutters (`max-w-[900px]`), and borderless top bar / refined sidebar chrome.

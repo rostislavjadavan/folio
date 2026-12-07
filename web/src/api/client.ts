@@ -57,6 +57,33 @@ export interface SignupResponse {
   defaultDocumentId: string
 }
 
+export interface ApiKey {
+  id: string
+  name: string
+  keyPrefix: string
+  allowApi: boolean
+  allowMcp: boolean
+  permission: 'read' | 'write'
+  allWorkspaces: boolean
+  workspaceIds: string[]
+  lastUsedAt?: string
+  createdAt: string
+}
+
+export interface CreateApiKeyInput {
+  name: string
+  allowApi: boolean
+  allowMcp: boolean
+  permission: 'read' | 'write'
+  allWorkspaces: boolean
+  workspaceIds?: string[]
+}
+
+export interface CreateApiKeyResponse {
+  key: ApiKey
+  secret: string
+}
+
 export class ApiError extends Error {
   status: number
   constructor(status: number, message: string) {
@@ -202,5 +229,17 @@ export const api = {
         `/api/workspaces/${encodeURIComponent(workspaceId)}/trash`,
         { method: 'DELETE' },
       ),
+  },
+  keys: {
+    list: () => request<{ keys: ApiKey[] }>('/api/keys'),
+    create: (input: CreateApiKeyInput) =>
+      request<CreateApiKeyResponse>('/api/keys', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
+    delete: (keyId: string) =>
+      request<void>(`/api/keys/${encodeURIComponent(keyId)}`, {
+        method: 'DELETE',
+      }),
   },
 }

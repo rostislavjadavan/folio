@@ -72,9 +72,13 @@
 
 ## 6. User Settings & Layout
 
-- **User settings dialog:** Opened by clicking `@username` in the sidebar footer. Currently includes:
-  - **Appearance:** Segmented **Light / Dark / System** theme preference stored per browser in `localStorage` (`folio:theme`), tracking OS `prefers-color-scheme` changes live and synced to BlockNote.
-  - **Session:** Log out (flushes pending editor saves first).
+- **User settings dialog:** Opened by clicking `@username` in the sidebar footer, organized into three tabs:
+  - **General:**
+    - **Appearance:** Segmented **Light / Dark / System** theme preference stored per browser in `localStorage` (`folio:theme`), tracking OS `prefers-color-scheme` changes live and synced to BlockNote.
+    - **Session:** Log out (flushes pending editor saves first).
+  - **API & MCP:**
+    - **Endpoints & MCP client config:** Copyable Streamable HTTP MCP URL (`/mcp`), REST API base URL (`/api`), Block JSON Schema URL (`/api/schema/blocks`), and a ready-to-paste MCP client JSON snippet.
+    - **Scoped access keys:** Create and revoke `flk_...` Bearer keys scoped by service (**Both**, **API**, or **MCP**), permission (**Read-only** or **Read & write**), and workspaces (**All workspaces including future** or **Selected workspaces**). Secrets are revealed once at creation time and stored only as SHA-256 hashes.
   - **Danger zone:** Delete everything (requires typing username to confirm).
 - **Routes:**
   - `/` — Redirects authenticated users to their last visited workspace/document (`folio:lastLocation`) or first workspace root, and unauthenticated users to `/login`.

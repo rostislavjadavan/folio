@@ -121,6 +121,30 @@ ALTER TABLE workspaces ADD COLUMN color TEXT NOT NULL DEFAULT '';
 ALTER TABLE documents ADD COLUMN deleted_at TEXT;
 CREATE INDEX idx_documents_workspace_deleted ON documents(workspace_id, deleted_at);
 `},
+	{5, "add_api_keys", `
+CREATE TABLE api_keys (
+    id             TEXT PRIMARY KEY,
+    user_id        TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name           TEXT NOT NULL CHECK (length(trim(name)) > 0),
+    key_prefix     TEXT NOT NULL,
+    key_hash       TEXT NOT NULL UNIQUE,
+    allow_api      INTEGER NOT NULL DEFAULT 0 CHECK (allow_api IN (0, 1)),
+    allow_mcp      INTEGER NOT NULL DEFAULT 0 CHECK (allow_mcp IN (0, 1)),
+    permission     TEXT NOT NULL CHECK (permission IN ('read', 'write')),
+    all_workspaces INTEGER NOT NULL DEFAULT 0 CHECK (all_workspaces IN (0, 1)),
+    last_used_at   TEXT,
+    created_at     TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CHECK (allow_api = 1 OR allow_mcp = 1)
+);
+CREATE INDEX idx_api_keys_user_id ON api_keys(user_id);
+
+CREATE TABLE api_key_workspaces (
+    api_key_id   TEXT NOT NULL REFERENCES api_keys(id) ON DELETE CASCADE,
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    PRIMARY KEY (api_key_id, workspace_id)
+);
+CREATE INDEX idx_api_key_workspaces_workspace_id ON api_key_workspaces(workspace_id);
+`},
 }
 
 func Migrate(ctx context.Context, conn *sql.DB) error {

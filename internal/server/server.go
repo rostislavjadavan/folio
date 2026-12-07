@@ -3,10 +3,13 @@ package server
 import (
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 
+	"folio/internal/apikeys"
 	"folio/internal/auth"
 	"folio/internal/documents"
+	"folio/internal/mcp"
 	"folio/internal/workspaces"
 
 	"github.com/labstack/echo/v4"
@@ -16,6 +19,7 @@ import (
 const (
 	sessionCookieName = "folio_session"
 	userContextKey    = "auth_user"
+	apiKeyContextKey  = "auth_api_key"
 )
 
 type Options struct {
@@ -27,6 +31,8 @@ type App struct {
 	auth         *auth.Service
 	workspaces   *workspaces.Repository
 	documents    *documents.Repository
+	apiKeys      *apikeys.Repository
+	mcp          *mcp.Server
 	cookieSecure bool
 }
 
@@ -34,6 +40,7 @@ func New(
 	authSvc *auth.Service,
 	workspaceRepo *workspaces.Repository,
 	docRepo *documents.Repository,
+	apiKeysRepo *apikeys.Repository,
 	opts Options,
 ) *App {
 	e := echo.New()
@@ -51,9 +58,12 @@ func New(
 		auth:         authSvc,
 		workspaces:   workspaceRepo,
 		documents:    docRepo,
+		apiKeys:      apiKeysRepo,
+		mcp:          mcp.NewServer(apiKeysRepo, workspaceRepo, docRepo),
 		cookieSecure: opts.CookieSecure,
 	}
 	app.registerAPI()
+	app.registerMCP()
 	app.registerFrontend()
 	return app
 }
@@ -65,6 +75,10 @@ func (a *App) Start(address string) error {
 
 func (a *App) Handler() http.Handler {
 	return a.echo
+}
+
+func (a *App) registerMCP() {
+	a.echo.Any("/mcp", echo.WrapHandler(a.mcp))
 }
 
 func (a *App) registerAPI() {
@@ -79,29 +93,60 @@ func (a *App) registerAPI() {
 
 	authed := api.Group("", a.requireAuth)
 	authed.GET("/auth/me", a.handleMe)
-	authed.DELETE("/auth/me", a.handleDeleteAccount)
+	authed.DELETE("/auth/me", a.handleDeleteAccount, a.requireSession)
+	authed.GET("/schema/blocks", a.handleGetBlockSchema)
+
+	// API / MCP key management requires browser session authentication.
+	authed.GET("/keys", a.handleListAPIKeys, a.requireSession)
+	authed.POST("/keys", a.handleCreateAPIKey, a.requireSession)
+	authed.DELETE("/keys/:keyId", a.handleDeleteAPIKey, a.requireSession)
 
 	authed.GET("/workspaces", a.handleListWorkspaces)
-	authed.POST("/workspaces", a.handleCreateWorkspace)
-	authed.PATCH("/workspaces/:workspaceId", a.handleRenameWorkspace)
-	authed.DELETE("/workspaces/:workspaceId", a.handleDeleteWorkspace)
+	authed.POST("/workspaces", a.handleCreateWorkspace, a.requireWrite)
 
-	authed.GET("/workspaces/:workspaceId/documents", a.handleListDocuments)
-	authed.POST("/workspaces/:workspaceId/documents", a.handleCreateDocument)
-	authed.GET("/workspaces/:workspaceId/documents/:docId", a.handleGetDocument)
-	authed.PATCH("/workspaces/:workspaceId/documents/:docId", a.handleUpdateDocument)
-	authed.POST("/workspaces/:workspaceId/documents/:docId/move", a.handleMoveDocument)
-	authed.DELETE("/workspaces/:workspaceId/documents/:docId", a.handleDeleteDocument)
-	authed.GET("/workspaces/:workspaceId/search", a.handleSearchDocuments)
+	ws := authed.Group("/workspaces/:workspaceId", a.requireWorkspaceScope)
+	ws.PATCH("", a.handleRenameWorkspace, a.requireWrite)
+	ws.DELETE("", a.handleDeleteWorkspace, a.requireWrite)
 
-	authed.GET("/workspaces/:workspaceId/trash", a.handleListTrash)
-	authed.POST("/workspaces/:workspaceId/trash/:docId/restore", a.handleRestoreDocument)
-	authed.DELETE("/workspaces/:workspaceId/trash/:docId", a.handlePermanentDeleteDocument)
-	authed.DELETE("/workspaces/:workspaceId/trash", a.handleEmptyTrash)
+	ws.GET("/documents", a.handleListDocuments)
+	ws.POST("/documents", a.handleCreateDocument, a.requireWrite)
+	ws.GET("/documents/:docId", a.handleGetDocument)
+	ws.PATCH("/documents/:docId", a.handleUpdateDocument, a.requireWrite)
+	ws.POST("/documents/:docId/blocks", a.handleMutateDocumentBlocks, a.requireWrite)
+	ws.POST("/documents/:docId/move", a.handleMoveDocument, a.requireWrite)
+	ws.DELETE("/documents/:docId", a.handleDeleteDocument, a.requireWrite)
+	ws.GET("/search", a.handleSearchDocuments)
+
+	ws.GET("/trash", a.handleListTrash)
+	ws.POST("/trash/:docId/restore", a.handleRestoreDocument, a.requireWrite)
+	ws.DELETE("/trash/:docId", a.handlePermanentDeleteDocument, a.requireWrite)
+	ws.DELETE("/trash", a.handleEmptyTrash, a.requireWrite)
 }
 
 func (a *App) requireAuth(next echo.HandlerFunc) echo.HandlerFunc {
 	return func(c echo.Context) error {
+		authHeader := strings.TrimSpace(c.Request().Header.Get("Authorization"))
+		if authHeader != "" {
+			if len(authHeader) < 8 || !strings.EqualFold(authHeader[:7], "Bearer ") {
+				return echo.NewHTTPError(http.StatusUnauthorized, "invalid Authorization header")
+			}
+			token := strings.TrimSpace(authHeader[7:])
+			if token == "" {
+				return echo.NewHTTPError(http.StatusUnauthorized, "invalid API key")
+			}
+			authCtx, err := a.apiKeys.Authenticate(c.Request().Context(), token)
+			if err != nil {
+				return echo.NewHTTPError(http.StatusUnauthorized, "invalid API key")
+			}
+			if !authCtx.Key.AllowAPI {
+				return echo.NewHTTPError(http.StatusForbidden, "API key is not enabled for REST API access")
+			}
+			keyCopy := authCtx.Key
+			c.Set(userContextKey, authCtx.User)
+			c.Set(apiKeyContextKey, &keyCopy)
+			return next(c)
+		}
+
 		cookie, err := c.Cookie(sessionCookieName)
 		if err != nil || cookie.Value == "" {
 			return echo.NewHTTPError(http.StatusUnauthorized, "authentication required")
@@ -116,9 +161,41 @@ func (a *App) requireAuth(next echo.HandlerFunc) echo.HandlerFunc {
 	}
 }
 
+func (a *App) requireSession(next echo.HandlerFunc) echo.HandlerFunc {
+	return func(c echo.Context) error {
+		if currentAPIKey(c) != nil {
+			return echo.NewHTTPError(http.StatusForbidden, "session authentication required")
+		}
+		return next(c)
+	}
+}
+
+func (a *App) requireWrite(next echo.HandlerFunc) echo.HandlerFunc {
+	return func(c echo.Context) error {
+		if key := currentAPIKey(c); key != nil && !key.CanWrite() {
+			return echo.NewHTTPError(http.StatusForbidden, "API key is read-only")
+		}
+		return next(c)
+	}
+}
+
+func (a *App) requireWorkspaceScope(next echo.HandlerFunc) echo.HandlerFunc {
+	return func(c echo.Context) error {
+		if key := currentAPIKey(c); key != nil && !key.CanAccessWorkspace(c.Param("workspaceId")) {
+			return echo.NewHTTPError(http.StatusForbidden, "API key does not have access to this workspace")
+		}
+		return next(c)
+	}
+}
+
 func currentUser(c echo.Context) auth.User {
 	user, _ := c.Get(userContextKey).(auth.User)
 	return user
+}
+
+func currentAPIKey(c echo.Context) *apikeys.APIKey {
+	key, _ := c.Get(apiKeyContextKey).(*apikeys.APIKey)
+	return key
 }
 
 func (a *App) setSessionCookie(c echo.Context, token string, expiresAt time.Time) {

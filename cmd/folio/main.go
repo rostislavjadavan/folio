@@ -6,6 +6,7 @@ import (
 	"os"
 	"time"
 
+	"folio/internal/apikeys"
 	"folio/internal/auth"
 	"folio/internal/config"
 	"folio/internal/db"
@@ -66,6 +67,7 @@ func main() {
 		auth.NewService(conn),
 		workspaces.NewRepository(conn),
 		docRepo,
+		apikeys.NewRepository(conn),
 		server.Options{CookieSecure: cfg.CookieSecure},
 	)
 	if err := app.Start(cfg.Address); err != nil {

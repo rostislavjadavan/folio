@@ -1,9 +1,12 @@
 package server
 
 import (
+	"bytes"
+	"encoding/json"
 	"errors"
 	"net/http"
 
+	"folio/internal/blocks"
 	"folio/internal/documents"
 
 	"github.com/labstack/echo/v4"
@@ -11,7 +14,9 @@ import (
 
 func mapDocumentError(err error) error {
 	switch {
-	case errors.Is(err, documents.ErrWorkspaceNotFound), errors.Is(err, documents.ErrNotFound):
+	case errors.Is(err, documents.ErrWorkspaceNotFound),
+		errors.Is(err, documents.ErrNotFound),
+		errors.Is(err, documents.ErrBlockNotFound):
 		return echo.NewHTTPError(http.StatusNotFound, err.Error())
 	case errors.Is(err, documents.ErrParentNotFound),
 		errors.Is(err, documents.ErrRootImmutable),
@@ -35,15 +40,30 @@ func (a *App) handleListDocuments(c echo.Context) error {
 
 func (a *App) handleCreateDocument(c echo.Context) error {
 	var input struct {
-		ParentID string `json:"parentId"`
-		Title    string `json:"title"`
+		ParentID    string          `json:"parentId"`
+		Title       string          `json:"title"`
+		Icon        string          `json:"icon"`
+		ContentJSON string          `json:"contentJson"`
+		Blocks      json.RawMessage `json:"blocks"`
+		ContentText *string         `json:"contentText"`
 	}
 	if err := c.Bind(&input); err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
 	}
 
+	contentJSON := input.ContentJSON
+	if trimmed := bytes.TrimSpace(input.Blocks); len(trimmed) > 0 && string(trimmed) != "null" {
+		contentJSON = string(trimmed)
+	}
+
 	user := currentUser(c)
-	doc, err := a.documents.Create(c.Request().Context(), user.ID, c.Param("workspaceId"), input.ParentID, input.Title)
+	doc, err := a.documents.CreateWithInput(c.Request().Context(), user.ID, c.Param("workspaceId"), documents.CreateInput{
+		ParentID:    input.ParentID,
+		Title:       input.Title,
+		Icon:        input.Icon,
+		ContentJSON: contentJSON,
+		ContentText: input.ContentText,
+	})
 	if err != nil {
 		return mapDocumentError(err)
 	}
@@ -61,22 +81,43 @@ func (a *App) handleGetDocument(c echo.Context) error {
 
 func (a *App) handleUpdateDocument(c echo.Context) error {
 	var input struct {
-		Title       *string `json:"title"`
-		Icon        *string `json:"icon"`
-		ContentJSON *string `json:"contentJson"`
-		ContentText *string `json:"contentText"`
+		Title       *string         `json:"title"`
+		Icon        *string         `json:"icon"`
+		ContentJSON *string         `json:"contentJson"`
+		Blocks      json.RawMessage `json:"blocks"`
+		ContentText *string         `json:"contentText"`
 	}
 	if err := c.Bind(&input); err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
+	}
+
+	contentJSON := input.ContentJSON
+	if trimmed := bytes.TrimSpace(input.Blocks); len(trimmed) > 0 && string(trimmed) != "null" {
+		s := string(trimmed)
+		contentJSON = &s
 	}
 
 	user := currentUser(c)
 	doc, err := a.documents.Update(c.Request().Context(), user.ID, c.Param("workspaceId"), c.Param("docId"), documents.UpdateInput{
 		Title:       input.Title,
 		Icon:        input.Icon,
-		ContentJSON: input.ContentJSON,
+		ContentJSON: contentJSON,
 		ContentText: input.ContentText,
 	})
+	if err != nil {
+		return mapDocumentError(err)
+	}
+	return c.JSON(http.StatusOK, doc)
+}
+
+func (a *App) handleMutateDocumentBlocks(c echo.Context) error {
+	var mutation blocks.Mutation
+	if err := c.Bind(&mutation); err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
+	}
+
+	user := currentUser(c)
+	doc, err := a.documents.MutateBlocks(c.Request().Context(), user.ID, c.Param("workspaceId"), c.Param("docId"), mutation)
 	if err != nil {
 		return mapDocumentError(err)
 	}

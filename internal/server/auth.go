@@ -70,9 +70,13 @@ func (a *App) handleLogout(c echo.Context) error {
 }
 
 func (a *App) handleMe(c echo.Context) error {
-	return c.JSON(http.StatusOK, map[string]any{
+	resp := map[string]any{
 		"user": currentUser(c),
-	})
+	}
+	if key := currentAPIKey(c); key != nil {
+		resp["apiKey"] = key
+	}
+	return c.JSON(http.StatusOK, resp)
 }
 
 func (a *App) handleDeleteAccount(c echo.Context) error {

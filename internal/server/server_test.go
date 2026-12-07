@@ -6,8 +6,10 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
+	"folio/internal/apikeys"
 	"folio/internal/auth"
 	"folio/internal/db"
 	"folio/internal/documents"
@@ -29,6 +31,7 @@ func newTestServer(t *testing.T) http.Handler {
 		auth.NewService(conn),
 		workspaces.NewRepository(conn),
 		documents.NewRepository(conn),
+		apikeys.NewRepository(conn),
 		server.Options{},
 	)
 	return app.Handler()
@@ -205,5 +208,202 @@ func TestAPIFullFlowAndAuthBoundaries(t *testing.T) {
 	rec = doJSON(t, h, http.MethodGet, "/api/auth/me", nil, bobCookies)
 	if rec.Code != http.StatusUnauthorized {
 		t.Fatalf("expected 401 after account delete, got %d", rec.Code)
+	}
+}
+
+func doBearerJSON(t *testing.T, handler http.Handler, method, path, token string, body any) *httptest.ResponseRecorder {
+	t.Helper()
+	var buf bytes.Buffer
+	if body != nil {
+		if err := json.NewEncoder(&buf).Encode(body); err != nil {
+			t.Fatalf("encode body: %v", err)
+		}
+	}
+	req := httptest.NewRequest(method, path, &buf)
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+	return rec
+}
+
+func TestAPIKeysRESTAndMCPIntegration(t *testing.T) {
+	h := newTestServer(t)
+
+	// Signup Alice and create a second workspace "Homelab".
+	rec := doJSON(t, h, http.MethodPost, "/api/auth/signup", map[string]string{
+		"username": "alice",
+		"password": "password123",
+	}, nil)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("signup: %d %s", rec.Code, rec.Body.String())
+	}
+	aliceCookies := rec.Result().Cookies()
+	var signupResp struct {
+		DefaultWorkspaceID string `json:"defaultWorkspaceId"`
+		DefaultDocumentID  string `json:"defaultDocumentId"`
+	}
+	_ = json.Unmarshal(rec.Body.Bytes(), &signupResp)
+
+	rec = doJSON(t, h, http.MethodPost, "/api/workspaces", map[string]string{"name": "Homelab"}, aliceCookies)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("create Homelab: %d %s", rec.Code, rec.Body.String())
+	}
+	var homelab workspaces.Workspace
+	_ = json.Unmarshal(rec.Body.Bytes(), &homelab)
+
+	// 1. Create a read-only API key scoped ONLY to Homelab.
+	rec = doJSON(t, h, http.MethodPost, "/api/keys", map[string]any{
+		"name":          "Homelab Reader",
+		"allowApi":      true,
+		"allowMcp":      false,
+		"permission":    "read",
+		"allWorkspaces": false,
+		"workspaceIds":  []string{homelab.ID},
+	}, aliceCookies)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("create reader key: %d %s", rec.Code, rec.Body.String())
+	}
+	var readerKey apikeys.CreateResult
+	_ = json.Unmarshal(rec.Body.Bytes(), &readerKey)
+
+	// 2. Create an MCP-only key.
+	rec = doJSON(t, h, http.MethodPost, "/api/keys", map[string]any{
+		"name":          "MCP Only",
+		"allowApi":      false,
+		"allowMcp":      true,
+		"permission":    "read",
+		"allWorkspaces": true,
+	}, aliceCookies)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("create mcp-only key: %d %s", rec.Code, rec.Body.String())
+	}
+	var mcpOnlyKey apikeys.CreateResult
+	_ = json.Unmarshal(rec.Body.Bytes(), &mcpOnlyKey)
+
+	// 3. Create an API+MCP write key with allWorkspaces = true.
+	rec = doJSON(t, h, http.MethodPost, "/api/keys", map[string]any{
+		"name":          "Full Automation",
+		"allowApi":      true,
+		"allowMcp":      true,
+		"permission":    "write",
+		"allWorkspaces": true,
+	}, aliceCookies)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("create full key: %d %s", rec.Code, rec.Body.String())
+	}
+	var fullKey apikeys.CreateResult
+	_ = json.Unmarshal(rec.Body.Bytes(), &fullKey)
+
+	// MCP-only key cannot access REST /api/* (403).
+	rec = doBearerJSON(t, h, http.MethodGet, "/api/workspaces", mcpOnlyKey.Secret, nil)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for MCP-only key on /api/workspaces, got %d", rec.Code)
+	}
+
+	// API-only key cannot access /mcp (403).
+	rec = doBearerJSON(t, h, http.MethodPost, "/mcp", readerKey.Secret, map[string]any{
+		"jsonrpc": "2.0", "id": 1, "method": "ping",
+	})
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for API-only key on /mcp, got %d", rec.Code)
+	}
+
+	// Reader key sees only Homelab in GET /api/workspaces, gets 403 on Personal workspace, and 403 on writes.
+	rec = doBearerJSON(t, h, http.MethodGet, "/api/workspaces", readerKey.Secret, nil)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), homelab.ID) || strings.Contains(rec.Body.String(), signupResp.DefaultWorkspaceID) {
+		t.Fatalf("unexpected scoped workspace list: %d %s", rec.Code, rec.Body.String())
+	}
+	rec = doBearerJSON(t, h, http.MethodGet, "/api/workspaces/"+signupResp.DefaultWorkspaceID+"/documents", readerKey.Secret, nil)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 accessing unscoped workspace, got %d", rec.Code)
+	}
+	rec = doBearerJSON(t, h, http.MethodPost, "/api/workspaces/"+homelab.ID+"/documents", readerKey.Secret, map[string]any{
+		"parentId": homelab.RootDocumentID, "title": "Blocked",
+	})
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 on read-only key write, got %d", rec.Code)
+	}
+
+	// Even full write key cannot manage keys or delete account (session-only -> 403).
+	rec = doBearerJSON(t, h, http.MethodGet, "/api/keys", fullKey.Secret, nil)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for Bearer token on /api/keys, got %d", rec.Code)
+	}
+	rec = doBearerJSON(t, h, http.MethodDelete, "/api/auth/me", fullKey.Secret, nil)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for Bearer token on DELETE /api/auth/me, got %d", rec.Code)
+	}
+
+	// Schema endpoint works with Bearer token.
+	rec = doBearerJSON(t, h, http.MethodGet, "/api/schema/blocks", readerKey.Secret, nil)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "pageLink") {
+		t.Fatalf("expected block schema, got %d %s", rec.Code, rec.Body.String())
+	}
+
+	// Full key creates a future workspace, creates a doc with blocks, mutates a block, and queries via /mcp!
+	rec = doBearerJSON(t, h, http.MethodPost, "/api/workspaces", fullKey.Secret, map[string]string{"name": "FutureOps"})
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("expected 201 creating future workspace with allWorkspaces key, got %d: %s", rec.Code, rec.Body.String())
+	}
+	var futureWS workspaces.Workspace
+	_ = json.Unmarshal(rec.Body.Bytes(), &futureWS)
+
+	rec = doBearerJSON(t, h, http.MethodPost, "/api/workspaces/"+futureWS.ID+"/documents", fullKey.Secret, map[string]any{
+		"parentId": futureWS.RootDocumentID,
+		"title":    "API Created Page",
+		"blocks": []map[string]any{
+			{"id": "b1", "type": "paragraph", "content": []map[string]any{{"type": "text", "text": "Hello from REST API"}}},
+		},
+	})
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("create doc with blocks: %d %s", rec.Code, rec.Body.String())
+	}
+	var createdDoc documents.Document
+	_ = json.Unmarshal(rec.Body.Bytes(), &createdDoc)
+	if !strings.Contains(createdDoc.ContentText, "Hello from REST API") {
+		t.Fatalf("expected auto-extracted contentText, got %q", createdDoc.ContentText)
+	}
+
+	// Mutate blocks via REST POST /blocks
+	rec = doBearerJSON(t, h, http.MethodPost, "/api/workspaces/"+futureWS.ID+"/documents/"+createdDoc.ID+"/blocks", fullKey.Secret, map[string]any{
+		"action": "append",
+		"blocks": []map[string]any{
+			{"type": "paragraph", "content": []map[string]any{{"type": "text", "text": "Tailscale mesh routing"}}},
+		},
+	})
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "Tailscale mesh routing") {
+		t.Fatalf("mutate blocks: %d %s", rec.Code, rec.Body.String())
+	}
+
+	// Verify /mcp can search the newly created doc in the future workspace!
+	rec = doBearerJSON(t, h, http.MethodPost, "/mcp", fullKey.Secret, map[string]any{
+		"jsonrpc": "2.0",
+		"id":      1,
+		"method":  "tools/call",
+		"params": map[string]any{
+			"name": "search_documents",
+			"arguments": map[string]any{
+				"workspaceId": futureWS.ID,
+				"query":       "Tailscale",
+			},
+		},
+	})
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), createdDoc.ID) {
+		t.Fatalf("expected MCP search to find doc, got %d %s", rec.Code, rec.Body.String())
+	}
+
+	// Revoke fullKey via session cookie -> Bearer token immediately returns 401.
+	rec = doJSON(t, h, http.MethodDelete, "/api/keys/"+fullKey.Key.ID, nil, aliceCookies)
+	if rec.Code != http.StatusNoContent {
+		t.Fatalf("expected 204 revoking key, got %d", rec.Code)
+	}
+	rec = doBearerJSON(t, h, http.MethodGet, "/api/workspaces", fullKey.Secret, nil)
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("expected 401 after key revocation, got %d", rec.Code)
 	}
 }

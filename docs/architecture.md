@@ -4,9 +4,9 @@
 
 Bootstrapped from `../mosaic-stack-starter`, Folio keeps a self-contained single-binary architecture:
 
-- **One Go binary** (`./folio`) serving `/api/*` and the embedded React SPA (`web/dist` via `web/embed.go`).
+- **One Go binary** (`./folio`) serving `/api/*`, `/mcp`, and the embedded React SPA (`web/dist` via `web/embed.go`).
 - **One SQLite database** (`./folio.db`, overridable via `DATABASE_PATH`). No CGO or runtime Node dependency.
-- **Single-origin development (`make dev`):** Air reloads Go with `VITE_DEV_URL=http://localhost:5173`, and Go reverse-proxies non-`/api/*` requests to Vite so HMR works behind `http://localhost:8080` without CORS.
+- **Single-origin development (`make dev`):** Air reloads Go with `VITE_DEV_URL=http://localhost:5173`, and Go reverse-proxies non-`/api/*`, non-`/mcp` requests to Vite so HMR works behind `http://localhost:8080` without CORS.
 - **Production static base:** Vite builds with `base: '/static/app/'`, served by Go under `/static/app/*`, with all other non-API routes returning `index.html` for SPA client-side routing.
 
 ### Runtime Configuration
@@ -28,9 +28,12 @@ Bootstrapped from `../mosaic-stack-starter`, Folio keeps a self-contained single
   - `internal/config` — Environment config loader and validation.
   - `internal/db` — SQLite connection setup and ordered, immutable startup migrations (`schema_migrations`).
   - `internal/auth` — User registration (with atomic default workspace + root doc provisioning), bcrypt password hashing, SHA-256 hashed SQLite sessions, authentication, logout, and full account deletion.
+  - `internal/apikeys` — Scoped personal API/MCP key management (`flk_...` generation, SHA-256 hashing, service scope, read/write permission, workspace scoping with `allWorkspaces` future coverage, `last_used_at` tracking).
+  - `internal/blocks` — Canonical BlockNote `Block[]` JSON Schema (`folio://schema/blocks`), block validation & UUID normalization, server-side plain-text extraction for FTS5, and surgical block mutations (`append`, `insert`, `update`, `delete`).
   - `internal/workspaces` — Owner-scoped workspace CRUD, transactional root-doc creation, icon/color validation, and last-workspace delete guard.
-  - `internal/documents` — Owner-scoped document CRUD, tree listing, transactional move/reorder with recursive-CTE cycle detection, soft-delete into Trash, restore (with safe root fallback reparenting), permanent delete, empty Trash, 30-day purge, and FTS5 search.
-  - `internal/server` — Echo router, cookie session middleware, domain-split HTTP handlers (`auth.go`, `workspaces.go`, `documents.go`), embedded SPA delivery, and Vite dev proxy (`frontend.go`).
+  - `internal/documents` — Owner-scoped document CRUD, surgical block mutations, tree listing, transactional move/reorder with recursive-CTE cycle detection, soft-delete into Trash, restore (with safe root fallback reparenting), permanent delete, empty Trash, 30-day purge, and FTS5 search.
+  - `internal/mcp` — Streamable HTTP MCP server (`POST /mcp`) exposing the block JSON Schema resource and workspace/document/block tools scoped by Bearer key permissions.
+  - `internal/server` — Echo router, dual session/Bearer auth & scoping middleware, domain-split HTTP handlers (`auth.go`, `keys.go`, `workspaces.go`, `documents.go`), `/mcp` mount, embedded SPA delivery, and Vite dev proxy (`frontend.go`).
 
 ---
 

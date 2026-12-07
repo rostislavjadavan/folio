@@ -664,6 +664,7 @@ export function WorkspacePage({
         open={userSettingsOpen}
         onOpenChange={setUserSettingsOpen}
         user={user}
+        workspaces={workspaces}
         themePreference={themePreference}
         onThemePreferenceChange={onThemePreferenceChange}
         onLogout={handleSignOut}

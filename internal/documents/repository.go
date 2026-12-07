@@ -3,12 +3,13 @@ package documents
 import (
 	"context"
 	"database/sql"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
 	"time"
 	"unicode"
+
+	"folio/internal/blocks"
 
 	"github.com/google/uuid"
 )
@@ -23,6 +24,7 @@ var (
 	ErrCycle             = errors.New("cannot move a document into itself or one of its descendants")
 	ErrInvalidInput      = errors.New("invalid document input")
 	ErrInTrash           = errors.New("document is in trash and must be restored before editing")
+	ErrBlockNotFound     = errors.New("block not found")
 )
 
 type TreeItem struct {
@@ -60,6 +62,14 @@ type TrashItem struct {
 	DeletedAt       string  `json:"deletedAt"`
 	ExpiresAt       string  `json:"expiresAt"`
 	DescendantCount int     `json:"descendantCount"`
+}
+
+type CreateInput struct {
+	ParentID    string
+	Title       string
+	Icon        string
+	ContentJSON string
+	ContentText *string
 }
 
 type UpdateInput struct {
@@ -153,16 +163,41 @@ func (r *Repository) Get(ctx context.Context, ownerID, workspaceID, docID string
 }
 
 func (r *Repository) Create(ctx context.Context, ownerID, workspaceID, parentID, title string) (Document, error) {
-	parentID = strings.TrimSpace(parentID)
+	return r.CreateWithInput(ctx, ownerID, workspaceID, CreateInput{
+		ParentID: parentID,
+		Title:    title,
+	})
+}
+
+func (r *Repository) CreateWithInput(ctx context.Context, ownerID, workspaceID string, input CreateInput) (Document, error) {
+	parentID := strings.TrimSpace(input.ParentID)
 	if parentID == "" {
 		return Document{}, ErrInvalidInput
 	}
-	title = strings.TrimSpace(title)
+	title := strings.TrimSpace(input.Title)
 	if title == "" {
 		title = "Untitled"
 	}
 	if len(title) > 200 {
 		return Document{}, ErrInvalidInput
+	}
+	icon := strings.TrimSpace(input.Icon)
+	if !isValidIconName(icon) {
+		return Document{}, ErrInvalidInput
+	}
+
+	contentJSON := "[]"
+	contentText := ""
+	if strings.TrimSpace(input.ContentJSON) != "" {
+		normalized, extracted, err := blocks.Normalize([]byte(input.ContentJSON))
+		if err != nil {
+			return Document{}, fmt.Errorf("%w: %v", ErrInvalidInput, err)
+		}
+		contentJSON = normalized
+		contentText = extracted
+	}
+	if input.ContentText != nil {
+		contentText = *input.ContentText
 	}
 
 	tx, err := r.db.BeginTx(ctx, nil)
@@ -199,9 +234,9 @@ func (r *Repository) Create(ctx context.Context, ownerID, workspaceID, parentID,
 	docID := uuid.NewString()
 	if _, err := tx.ExecContext(
 		ctx,
-		`INSERT INTO documents (id, workspace_id, parent_id, is_root, title, content_json, content_text, position)
-		 VALUES (?, ?, ?, 0, ?, '[]', '', ?)`,
-		docID, workspaceID, parentID, title, nextPos,
+		`INSERT INTO documents (id, workspace_id, parent_id, is_root, title, icon, content_json, content_text, position)
+		 VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?)`,
+		docID, workspaceID, parentID, title, icon, contentJSON, contentText, nextPos,
 	); err != nil {
 		return Document{}, fmt.Errorf("insert document: %w", err)
 	}
@@ -261,14 +296,17 @@ func (r *Repository) Update(ctx context.Context, ownerID, workspaceID, docID str
 	}
 
 	contentJSON := current.ContentJSON
-	if input.ContentJSON != nil {
-		if !json.Valid([]byte(*input.ContentJSON)) {
-			return Document{}, ErrInvalidInput
-		}
-		contentJSON = *input.ContentJSON
-	}
-
 	contentText := current.ContentText
+	if input.ContentJSON != nil {
+		normalized, extracted, err := blocks.Normalize([]byte(*input.ContentJSON))
+		if err != nil {
+			return Document{}, fmt.Errorf("%w: %v", ErrInvalidInput, err)
+		}
+		contentJSON = normalized
+		if input.ContentText == nil {
+			contentText = extracted
+		}
+	}
 	if input.ContentText != nil {
 		contentText = *input.ContentText
 	}
@@ -281,6 +319,59 @@ func (r *Repository) Update(ctx context.Context, ownerID, workspaceID, docID str
 		title, icon, contentJSON, contentText, docID, workspaceID,
 	); err != nil {
 		return Document{}, fmt.Errorf("update document: %w", err)
+	}
+
+	updated, err := loadDocument(ctx, tx, workspaceID, docID)
+	if err != nil {
+		return Document{}, err
+	}
+	if err := tx.Commit(); err != nil {
+		return Document{}, err
+	}
+	return updated, nil
+}
+
+// MutateBlocks applies a surgical block mutation (append, insert, update, delete)
+// to an active document inside a transaction, preserving all untouched blocks.
+func (r *Repository) MutateBlocks(ctx context.Context, ownerID, workspaceID, docID string, mutation blocks.Mutation) (Document, error) {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return Document{}, err
+	}
+	defer tx.Rollback()
+
+	if err := verifyWorkspaceOwner(ctx, tx, ownerID, workspaceID); err != nil {
+		return Document{}, err
+	}
+
+	current, err := loadDocument(ctx, tx, workspaceID, docID)
+	if err != nil {
+		return Document{}, err
+	}
+	if current.DeletedAt != nil {
+		return Document{}, ErrInTrash
+	}
+
+	contentJSON, contentText, err := blocks.ApplyMutation(current.ContentJSON, mutation)
+	if err != nil {
+		switch {
+		case errors.Is(err, blocks.ErrBlockNotFound):
+			return Document{}, ErrBlockNotFound
+		case errors.Is(err, blocks.ErrInvalidBlocks), errors.Is(err, blocks.ErrInvalidAction):
+			return Document{}, fmt.Errorf("%w: %v", ErrInvalidInput, err)
+		default:
+			return Document{}, err
+		}
+	}
+
+	if _, err := tx.ExecContext(
+		ctx,
+		`UPDATE documents
+		 SET content_json = ?, content_text = ?, updated_at = CURRENT_TIMESTAMP
+		 WHERE id = ? AND workspace_id = ?`,
+		contentJSON, contentText, docID, workspaceID,
+	); err != nil {
+		return Document{}, fmt.Errorf("mutate document blocks: %w", err)
 	}
 
 	updated, err := loadDocument(ctx, tx, workspaceID, docID)
