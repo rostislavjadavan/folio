@@ -8,6 +8,7 @@ Bootstrapped from `../mosaic-stack-starter`, kibinotes keeps a self-contained si
 - **One SQLite database** (`./kibinotes.db`, overridable via `DATABASE_PATH`). No CGO or runtime Node dependency.
 - **Single-origin development (`make dev`):** Air reloads Go with `VITE_DEV_URL=http://localhost:5173`, and Go reverse-proxies non-`/api/*`, non-`/mcp` requests to Vite so HMR works behind `http://localhost:8080` without CORS.
 - **Production static base:** Vite builds with `base: '/static/app/'`, served by Go under `/static/app/*`, with all other non-API routes returning `index.html` for SPA client-side routing.
+- **Release CI (`.github/workflows/release.yml`):** Pushing a semver tag (`v*.*.*`) builds `web/dist` via `npm ci && npm run build`, compiles a static `CGO_ENABLED=0` `linux/amd64` binary (`kibinotes-linux-amd64`) plus its `.sha256` checksum, and attaches both to a GitHub Release.
 
 ### Runtime Configuration
 
