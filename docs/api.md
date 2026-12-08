@@ -19,7 +19,8 @@ All JSON endpoints live under `/api`, and the Streamable HTTP MCP server lives a
 | Method & Path | Request Body | Response / Notes |
 |---|---|---|
 | `GET /api/health` | — | `200` `{"status":"ok"}` (public) |
-| `POST /api/auth/signup` | `{ username, password }` | `201` Creates user + default `Personal` workspace + `Home` root doc, sets session cookie, returns `{ user, defaultWorkspaceId, defaultDocumentId }` |
+| `GET /api/auth/config` | — | `200` `{"allowSignup":true|false}` (public) |
+| `POST /api/auth/signup` | `{ username, password }` | `201` Creates user + default `Personal` workspace + `Home` root doc, sets session cookie, returns `{ user, defaultWorkspaceId, defaultDocumentId }` (`403` when `ALLOW_SIGNUP=false`) |
 | `POST /api/auth/login` | `{ username, password }` | `200` Sets session cookie, returns `{ user }` |
 | `POST /api/auth/logout` | — | `204` Deletes session row and clears cookie |
 | `GET /api/auth/me` | — | `200` `{ user, apiKey? }` (`apiKey` included when authenticated with a Bearer key) |

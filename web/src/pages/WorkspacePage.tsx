@@ -378,7 +378,7 @@ export function WorkspacePage({
 
   const handleDeleteEverything = async () => {
     await onDeleteAccount()
-    navigate('/signup', { replace: true })
+    navigate('/login', { replace: true })
   }
 
   return (

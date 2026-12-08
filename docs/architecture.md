@@ -16,6 +16,7 @@ Bootstrapped from `../mosaic-stack-starter`, kibinotes keeps a self-contained si
 | `APP_ADDRESS` | `:8080` | HTTP listen address (e.g. `:8080` or `<tailscale-ip>:8080`) |
 | `DATABASE_PATH` | `./kibinotes.db` | SQLite database file path |
 | `COOKIE_SECURE` | `false` | Set `true` when serving behind HTTPS |
+| `ALLOW_SIGNUP` | `true` | Set `false` to disable new account registration while keeping login enabled |
 
 ---
 

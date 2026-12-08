@@ -23,17 +23,19 @@ const (
 )
 
 type Options struct {
-	CookieSecure bool
+	CookieSecure  bool
+	DisableSignup bool
 }
 
 type App struct {
-	echo         *echo.Echo
-	auth         *auth.Service
-	workspaces   *workspaces.Repository
-	documents    *documents.Repository
-	apiKeys      *apikeys.Repository
-	mcp          *mcp.Server
-	cookieSecure bool
+	echo          *echo.Echo
+	auth          *auth.Service
+	workspaces    *workspaces.Repository
+	documents     *documents.Repository
+	apiKeys       *apikeys.Repository
+	mcp           *mcp.Server
+	cookieSecure  bool
+	disableSignup bool
 }
 
 func New(
@@ -54,13 +56,14 @@ func New(
 	)
 
 	app := &App{
-		echo:         e,
-		auth:         authSvc,
-		workspaces:   workspaceRepo,
-		documents:    docRepo,
-		apiKeys:      apiKeysRepo,
-		mcp:          mcp.NewServer(apiKeysRepo, workspaceRepo, docRepo),
-		cookieSecure: opts.CookieSecure,
+		echo:          e,
+		auth:          authSvc,
+		workspaces:    workspaceRepo,
+		documents:     docRepo,
+		apiKeys:       apiKeysRepo,
+		mcp:           mcp.NewServer(apiKeysRepo, workspaceRepo, docRepo),
+		cookieSecure:  opts.CookieSecure,
+		disableSignup: opts.DisableSignup,
 	}
 	app.registerAPI()
 	app.registerMCP()
@@ -87,6 +90,7 @@ func (a *App) registerAPI() {
 		return c.JSON(http.StatusOK, map[string]string{"status": "ok"})
 	})
 
+	api.GET("/auth/config", a.handleAuthConfig)
 	api.POST("/auth/signup", a.handleSignup)
 	api.POST("/auth/login", a.handleLogin)
 	api.POST("/auth/logout", a.handleLogout)

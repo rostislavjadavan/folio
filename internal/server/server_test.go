@@ -66,6 +66,12 @@ func TestAPIFullFlowAndAuthBoundaries(t *testing.T) {
 		t.Fatalf("expected 200 on health, got %d", rec.Code)
 	}
 
+	// Auth config is public and reports allowSignup: true by default.
+	rec = doJSON(t, h, http.MethodGet, "/api/auth/config", nil, nil)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"allowSignup":true`) {
+		t.Fatalf("expected allowSignup=true by default, got %d %s", rec.Code, rec.Body.String())
+	}
+
 	// Protected routes reject unauthenticated calls.
 	rec = doJSON(t, h, http.MethodGet, "/api/workspaces", nil, nil)
 	if rec.Code != http.StatusUnauthorized {
@@ -405,5 +411,53 @@ func TestAPIKeysRESTAndMCPIntegration(t *testing.T) {
 	rec = doBearerJSON(t, h, http.MethodGet, "/api/workspaces", fullKey.Secret, nil)
 	if rec.Code != http.StatusUnauthorized {
 		t.Fatalf("expected 401 after key revocation, got %d", rec.Code)
+	}
+}
+
+func TestDisableSignupBlocksRegistrationButAllowsLogin(t *testing.T) {
+	conn, err := db.Open(":memory:")
+	if err != nil {
+		t.Fatalf("open db: %v", err)
+	}
+	t.Cleanup(func() { conn.Close() })
+	if err := db.Migrate(context.Background(), conn); err != nil {
+		t.Fatalf("migrate: %v", err)
+	}
+
+	authSvc := auth.NewService(conn)
+	if _, err := authSvc.Signup(context.Background(), "owner", "password123"); err != nil {
+		t.Fatalf("seed owner: %v", err)
+	}
+
+	h := server.New(
+		authSvc,
+		workspaces.NewRepository(conn),
+		documents.NewRepository(conn),
+		apikeys.NewRepository(conn),
+		server.Options{DisableSignup: true},
+	).Handler()
+
+	// Auth config reports allowSignup: false.
+	rec := doJSON(t, h, http.MethodGet, "/api/auth/config", nil, nil)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"allowSignup":false`) {
+		t.Fatalf("expected allowSignup=false, got %d %s", rec.Code, rec.Body.String())
+	}
+
+	// Signup is rejected with 403.
+	rec = doJSON(t, h, http.MethodPost, "/api/auth/signup", map[string]string{
+		"username": "stranger",
+		"password": "password123",
+	}, nil)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 when signup disabled, got %d %s", rec.Code, rec.Body.String())
+	}
+
+	// Existing account login still succeeds.
+	rec = doJSON(t, h, http.MethodPost, "/api/auth/login", map[string]string{
+		"username": "owner",
+		"password": "password123",
+	}, nil)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200 on existing user login, got %d %s", rec.Code, rec.Body.String())
 	}
 }

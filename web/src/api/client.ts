@@ -121,6 +121,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   auth: {
+    config: () => request<{ allowSignup: boolean }>('/api/auth/config'),
     me: () => request<{ user: User }>('/api/auth/me'),
     signup: (username: string, password: string) =>
       request<SignupResponse>('/api/auth/signup', {

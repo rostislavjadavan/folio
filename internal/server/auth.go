@@ -9,7 +9,16 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
+func (a *App) handleAuthConfig(c echo.Context) error {
+	return c.JSON(http.StatusOK, map[string]any{
+		"allowSignup": !a.disableSignup,
+	})
+}
+
 func (a *App) handleSignup(c echo.Context) error {
+	if a.disableSignup {
+		return echo.NewHTTPError(http.StatusForbidden, "sign-ups are disabled")
+	}
 	var input struct {
 		Username string `json:"username"`
 		Password string `json:"password"`

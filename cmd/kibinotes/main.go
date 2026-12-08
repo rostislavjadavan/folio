@@ -68,7 +68,10 @@ func main() {
 		workspaces.NewRepository(conn),
 		docRepo,
 		apikeys.NewRepository(conn),
-		server.Options{CookieSecure: cfg.CookieSecure},
+		server.Options{
+			CookieSecure:  cfg.CookieSecure,
+			DisableSignup: !cfg.AllowSignup,
+		},
 	)
 	if err := app.Start(cfg.Address); err != nil {
 		slog.Error("server stopped", "error", err)

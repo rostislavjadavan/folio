@@ -3,7 +3,7 @@
 ## 1. Authentication & Accounts
 
 - **Credentials:** Username + password (`POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `DELETE /api/auth/me`).
-- **Sign-up:** Open in v1; no email field, email verification, password reset, or SMTP dependency.
+- **Sign-up:** Open by default (`ALLOW_SIGNUP=true`); set `ALLOW_SIGNUP=false` to disable public registration (`POST /api/auth/signup` returns `403`, `/login` hides the registration link, and `/signup` shows a disabled notice). No email field, email verification, password reset, or SMTP dependency.
 - **Username rules:** Trimmed, case-insensitive uniqueness (`COLLATE NOCASE`), 3–32 characters (`[a-zA-Z0-9_-]`).
 - **Password rules:** 8–72 characters, hashed with `bcrypt` (`golang.org/x/crypto/bcrypt`).
 - **Sessions:** 32-byte random token, SHA-256 hashed in SQLite `sessions` (30-day TTL), delivered via `kibinotes_session` `HttpOnly`, `SameSite=Lax` cookie (`Secure` when `COOKIE_SECURE=true`).

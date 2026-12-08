@@ -31,6 +31,7 @@ make build
 | `APP_ADDRESS` | `:8080` | HTTP listen address |
 | `DATABASE_PATH` | `./kibinotes.db` | Path to the SQLite database file |
 | `COOKIE_SECURE` | `false` | Set `true` when serving over HTTPS |
+| `ALLOW_SIGNUP` | `true` | Set `false` to disable new user sign-ups (existing accounts can still sign in) |
 
 ## Commands
 

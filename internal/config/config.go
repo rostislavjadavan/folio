@@ -11,6 +11,7 @@ type Config struct {
 	Address      string
 	DatabasePath string
 	CookieSecure bool
+	AllowSignup  bool
 }
 
 func Load() (Config, error) {
@@ -23,10 +24,20 @@ func Load() (Config, error) {
 		cookieSecure = parsed
 	}
 
+	allowSignup := true
+	if raw := valueOrDefault("ALLOW_SIGNUP", ""); raw != "" {
+		parsed, err := strconv.ParseBool(raw)
+		if err != nil {
+			return Config{}, errors.New("ALLOW_SIGNUP must be a boolean")
+		}
+		allowSignup = parsed
+	}
+
 	cfg := Config{
 		Address:      valueOrDefault("APP_ADDRESS", ":8080"),
 		DatabasePath: valueOrDefault("DATABASE_PATH", "./kibinotes.db"),
 		CookieSecure: cookieSecure,
+		AllowSignup:  allowSignup,
 	}
 	if cfg.Address == "" {
 		return Config{}, errors.New("APP_ADDRESS cannot be empty")
