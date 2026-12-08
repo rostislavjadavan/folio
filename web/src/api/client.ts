@@ -134,6 +134,11 @@ export const api = {
         body: JSON.stringify({ username, password }),
       }),
     logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
+    updatePassword: (currentPassword: string, newPassword: string) =>
+      request<void>('/api/auth/password', {
+        method: 'PATCH',
+        body: JSON.stringify({ currentPassword, newPassword }),
+      }),
     deleteAccount: () => request<void>('/api/auth/me', { method: 'DELETE' }),
   },
   workspaces: {

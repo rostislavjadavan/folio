@@ -22,6 +22,8 @@ var (
 	ErrInvalidPassword    = errors.New("password must be between 8 and 72 characters")
 	ErrUsernameTaken      = errors.New("username is already taken")
 	ErrInvalidCredentials = errors.New("invalid username or password")
+	ErrIncorrectPassword  = errors.New("current password is incorrect")
+	ErrPasswordUnchanged  = errors.New("new password must be different from current password")
 	ErrUnauthenticated    = errors.New("authentication required")
 )
 
@@ -48,6 +50,11 @@ type SignupResult struct {
 
 type LoginResult struct {
 	User         User
+	SessionToken string
+	ExpiresAt    time.Time
+}
+
+type SessionResult struct {
 	SessionToken string
 	ExpiresAt    time.Time
 }
@@ -234,6 +241,85 @@ func (s *Service) Logout(ctx context.Context, rawToken string) error {
 	}
 	_, err := s.db.ExecContext(ctx, `DELETE FROM sessions WHERE token_hash = ?`, hashToken(rawToken))
 	return err
+}
+
+func (s *Service) UpdatePassword(ctx context.Context, userID, currentPassword, newPassword string) (SessionResult, error) {
+	if currentPassword == "" {
+		return SessionResult{}, ErrIncorrectPassword
+	}
+	if len(newPassword) < 8 || len(newPassword) > 72 {
+		return SessionResult{}, ErrInvalidPassword
+	}
+
+	var passwordHash string
+	err := s.db.QueryRowContext(
+		ctx,
+		`SELECT password_hash FROM users WHERE id = ?`,
+		userID,
+	).Scan(&passwordHash)
+	if errors.Is(err, sql.ErrNoRows) {
+		return SessionResult{}, ErrUnauthenticated
+	}
+	if err != nil {
+		return SessionResult{}, fmt.Errorf("lookup user password: %w", err)
+	}
+
+	if err := bcrypt.CompareHashAndPassword([]byte(passwordHash), []byte(currentPassword)); err != nil {
+		return SessionResult{}, ErrIncorrectPassword
+	}
+	if newPassword == currentPassword {
+		return SessionResult{}, ErrPasswordUnchanged
+	}
+
+	newHash, err := bcrypt.GenerateFromPassword([]byte(newPassword), bcrypt.DefaultCost)
+	if err != nil {
+		return SessionResult{}, fmt.Errorf("hash password: %w", err)
+	}
+
+	rawToken, tokenHash, err := generateSessionToken()
+	if err != nil {
+		return SessionResult{}, fmt.Errorf("generate session token: %w", err)
+	}
+	expiresAt := time.Now().UTC().Add(sessionTTL)
+
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return SessionResult{}, err
+	}
+	defer tx.Rollback()
+
+	res, err := tx.ExecContext(
+		ctx,
+		`UPDATE users SET password_hash = ? WHERE id = ?`,
+		string(newHash), userID,
+	)
+	if err != nil {
+		return SessionResult{}, fmt.Errorf("update password: %w", err)
+	}
+	if rows, _ := res.RowsAffected(); rows == 0 {
+		return SessionResult{}, ErrUnauthenticated
+	}
+
+	// Revoke all existing sessions and issue a fresh session for the current browser.
+	if _, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ?`, userID); err != nil {
+		return SessionResult{}, fmt.Errorf("revoke sessions: %w", err)
+	}
+	if _, err := tx.ExecContext(
+		ctx,
+		`INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)`,
+		tokenHash, userID, expiresAt.Format(time.RFC3339),
+	); err != nil {
+		return SessionResult{}, fmt.Errorf("create rotated session: %w", err)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return SessionResult{}, err
+	}
+
+	return SessionResult{
+		SessionToken: rawToken,
+		ExpiresAt:    expiresAt,
+	}, nil
 }
 
 func (s *Service) DeleteAccount(ctx context.Context, userID string) error {

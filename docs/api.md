@@ -10,7 +10,7 @@ All JSON endpoints live under `/api`, and the Streamable HTTP MCP server lives a
   - **Service scope:** Each key allows `allowApi` (REST `/api/*`), `allowMcp` (MCP `/mcp`), or both. Using a key on a disallowed surface returns `403 Forbidden`.
   - **Permission level:** `read` (read-only; mutating methods return `403`) or `write` (read & write).
   - **Workspace scope:** `allWorkspaces: true` grants dynamic access to all current **and future** workspaces owned by the user; `allWorkspaces: false` restricts access strictly to `workspaceIds` (unscoped workspace calls return `403`, and `GET /api/workspaces` filters to scoped workspaces).
-  - **Session-only endpoints:** Key management (`/api/keys*`) and full account deletion (`DELETE /api/auth/me`) require a browser session cookie and reject Bearer keys with `403`.
+  - **Session-only endpoints:** Key management (`/api/keys*`), password changes (`PATCH /api/auth/password`), and full account deletion (`DELETE /api/auth/me`) require a browser session cookie and reject Bearer keys with `403`.
 
 ---
 
@@ -24,6 +24,7 @@ All JSON endpoints live under `/api`, and the Streamable HTTP MCP server lives a
 | `POST /api/auth/login` | `{ username, password }` | `200` Sets session cookie, returns `{ user }` |
 | `POST /api/auth/logout` | — | `204` Deletes session row and clears cookie |
 | `GET /api/auth/me` | — | `200` `{ user, apiKey? }` (`apiKey` included when authenticated with a Bearer key) |
+| `PATCH /api/auth/password` | `{ currentPassword, newPassword }` | `204` Session-only. Verifies current password, updates bcrypt hash (8–72 chars, must differ), revokes all other sessions, and sets a rotated session cookie (`400` on invalid/incorrect/unchanged password) |
 | `DELETE /api/auth/me` | — | `204` Session-only. Deletes user, all owned workspaces, API keys, documents, FTS entries, and sessions; clears cookie |
 | `GET /api/schema/blocks` | — | `200` Canonical JSON Schema (`kibinotes://schema/blocks`) and examples for kibinotes' BlockNote `Block[]` JSON format |
 

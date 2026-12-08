@@ -461,3 +461,129 @@ func TestDisableSignupBlocksRegistrationButAllowsLogin(t *testing.T) {
 		t.Fatalf("expected 200 on existing user login, got %d %s", rec.Code, rec.Body.String())
 	}
 }
+
+func TestUpdatePasswordAPI(t *testing.T) {
+	h := newTestServer(t)
+
+	// Unauthenticated request fails with 401.
+	rec := doJSON(t, h, http.MethodPatch, "/api/auth/password", map[string]string{
+		"currentPassword": "password123",
+		"newPassword":     "newpassword456",
+	}, nil)
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("expected 401 unauthenticated, got %d", rec.Code)
+	}
+
+	// Sign up Alice and also log in from a second browser session.
+	rec = doJSON(t, h, http.MethodPost, "/api/auth/signup", map[string]string{
+		"username": "alice",
+		"password": "password123",
+	}, nil)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("signup: %d %s", rec.Code, rec.Body.String())
+	}
+	sessionA := rec.Result().Cookies()
+
+	rec = doJSON(t, h, http.MethodPost, "/api/auth/login", map[string]string{
+		"username": "alice",
+		"password": "password123",
+	}, nil)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("second login: %d %s", rec.Code, rec.Body.String())
+	}
+	sessionB := rec.Result().Cookies()
+
+	// Create a Bearer API key and verify it is blocked from changing password (403).
+	rec = doJSON(t, h, http.MethodPost, "/api/keys", map[string]any{
+		"name":          "cli",
+		"allowApi":      true,
+		"allowMcp":      false,
+		"permission":    "write",
+		"allWorkspaces": true,
+	}, sessionA)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("create key: %d %s", rec.Code, rec.Body.String())
+	}
+	var keyResp struct {
+		Secret string `json:"secret"`
+	}
+	_ = json.Unmarshal(rec.Body.Bytes(), &keyResp)
+
+	rec = doBearerJSON(t, h, http.MethodPatch, "/api/auth/password", keyResp.Secret, map[string]string{
+		"currentPassword": "password123",
+		"newPassword":     "newpassword456",
+	})
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 for bearer key on password update, got %d %s", rec.Code, rec.Body.String())
+	}
+
+	// Wrong current password -> 400.
+	rec = doJSON(t, h, http.MethodPatch, "/api/auth/password", map[string]string{
+		"currentPassword": "wrongpassword",
+		"newPassword":     "newpassword456",
+	}, sessionA)
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for wrong current password, got %d %s", rec.Code, rec.Body.String())
+	}
+
+	// Invalid new password -> 400.
+	rec = doJSON(t, h, http.MethodPatch, "/api/auth/password", map[string]string{
+		"currentPassword": "password123",
+		"newPassword":     "short",
+	}, sessionA)
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for short new password, got %d %s", rec.Code, rec.Body.String())
+	}
+
+	// Unchanged password -> 400.
+	rec = doJSON(t, h, http.MethodPatch, "/api/auth/password", map[string]string{
+		"currentPassword": "password123",
+		"newPassword":     "password123",
+	}, sessionA)
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for unchanged password, got %d %s", rec.Code, rec.Body.String())
+	}
+
+	// Valid password change -> 204 + rotated session cookie.
+	rec = doJSON(t, h, http.MethodPatch, "/api/auth/password", map[string]string{
+		"currentPassword": "password123",
+		"newPassword":     "newpassword456",
+	}, sessionA)
+	if rec.Code != http.StatusNoContent {
+		t.Fatalf("expected 204 updating password, got %d %s", rec.Code, rec.Body.String())
+	}
+	rotatedCookies := rec.Result().Cookies()
+	if len(rotatedCookies) == 0 {
+		t.Fatal("expected rotated session cookie after password update")
+	}
+
+	// Old sessions A and B are both revoked; rotated session stays valid.
+	rec = doJSON(t, h, http.MethodGet, "/api/auth/me", nil, sessionA)
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("expected old sessionA invalidated, got %d", rec.Code)
+	}
+	rec = doJSON(t, h, http.MethodGet, "/api/auth/me", nil, sessionB)
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("expected other sessionB invalidated, got %d", rec.Code)
+	}
+	rec = doJSON(t, h, http.MethodGet, "/api/auth/me", nil, rotatedCookies)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected rotated session valid, got %d %s", rec.Code, rec.Body.String())
+	}
+
+	// Old password cannot log in; new password can.
+	rec = doJSON(t, h, http.MethodPost, "/api/auth/login", map[string]string{
+		"username": "alice",
+		"password": "password123",
+	}, nil)
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("expected old password rejected on login, got %d", rec.Code)
+	}
+	rec = doJSON(t, h, http.MethodPost, "/api/auth/login", map[string]string{
+		"username": "alice",
+		"password": "newpassword456",
+	}, nil)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected new password accepted on login, got %d %s", rec.Code, rec.Body.String())
+	}
+}

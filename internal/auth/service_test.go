@@ -92,3 +92,68 @@ func TestSignupLoginAuthenticateLogout(t *testing.T) {
 		t.Fatalf("expected ErrInvalidCredentials after account delete, got %v", err)
 	}
 }
+
+func TestUpdatePassword(t *testing.T) {
+	ctx := context.Background()
+	svc := setupAuthDB(t)
+
+	signupRes, err := svc.Signup(ctx, "alice", "initialpass123")
+	if err != nil {
+		t.Fatalf("signup: %v", err)
+	}
+	otherLogin, err := svc.Login(ctx, "alice", "initialpass123")
+	if err != nil {
+		t.Fatalf("second login: %v", err)
+	}
+
+	// Wrong current password rejected.
+	if _, err := svc.UpdatePassword(ctx, signupRes.User.ID, "wrongpass123", "newsecret456"); !errors.Is(err, auth.ErrIncorrectPassword) {
+		t.Fatalf("expected ErrIncorrectPassword, got %v", err)
+	}
+
+	// Short new password rejected.
+	if _, err := svc.UpdatePassword(ctx, signupRes.User.ID, "initialpass123", "short"); !errors.Is(err, auth.ErrInvalidPassword) {
+		t.Fatalf("expected ErrInvalidPassword, got %v", err)
+	}
+
+	// Same password rejected.
+	if _, err := svc.UpdatePassword(ctx, signupRes.User.ID, "initialpass123", "initialpass123"); !errors.Is(err, auth.ErrPasswordUnchanged) {
+		t.Fatalf("expected ErrPasswordUnchanged, got %v", err)
+	}
+
+	// Unknown user rejected.
+	if _, err := svc.UpdatePassword(ctx, "nonexistent", "initialpass123", "newsecret456"); !errors.Is(err, auth.ErrUnauthenticated) {
+		t.Fatalf("expected ErrUnauthenticated, got %v", err)
+	}
+
+	// Valid password change updates credentials and rotates/revokes sessions.
+	rotated, err := svc.UpdatePassword(ctx, signupRes.User.ID, "initialpass123", "newsecret456")
+	if err != nil {
+		t.Fatalf("update password: %v", err)
+	}
+	if rotated.SessionToken == "" || rotated.SessionToken == signupRes.SessionToken {
+		t.Fatal("expected a fresh rotated session token")
+	}
+
+	// Previous sessions are invalidated.
+	if _, err := svc.Authenticate(ctx, signupRes.SessionToken); !errors.Is(err, auth.ErrUnauthenticated) {
+		t.Fatalf("expected original session invalidated, got %v", err)
+	}
+	if _, err := svc.Authenticate(ctx, otherLogin.SessionToken); !errors.Is(err, auth.ErrUnauthenticated) {
+		t.Fatalf("expected other session invalidated, got %v", err)
+	}
+
+	// Rotated session works.
+	user, err := svc.Authenticate(ctx, rotated.SessionToken)
+	if err != nil || user.ID != signupRes.User.ID {
+		t.Fatalf("expected rotated session to authenticate alice, got user=%+v err=%v", user, err)
+	}
+
+	// Old password no longer works; new password works.
+	if _, err := svc.Login(ctx, "alice", "initialpass123"); !errors.Is(err, auth.ErrInvalidCredentials) {
+		t.Fatalf("expected old password rejected, got %v", err)
+	}
+	if _, err := svc.Login(ctx, "alice", "newsecret456"); err != nil {
+		t.Fatalf("expected new password to login, got %v", err)
+	}
+}

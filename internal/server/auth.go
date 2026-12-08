@@ -88,6 +88,34 @@ func (a *App) handleMe(c echo.Context) error {
 	return c.JSON(http.StatusOK, resp)
 }
 
+func (a *App) handleUpdatePassword(c echo.Context) error {
+	var input struct {
+		CurrentPassword string `json:"currentPassword"`
+		NewPassword     string `json:"newPassword"`
+	}
+	if err := c.Bind(&input); err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
+	}
+
+	user := currentUser(c)
+	res, err := a.auth.UpdatePassword(c.Request().Context(), user.ID, input.CurrentPassword, input.NewPassword)
+	if err != nil {
+		switch {
+		case errors.Is(err, auth.ErrIncorrectPassword),
+			errors.Is(err, auth.ErrInvalidPassword),
+			errors.Is(err, auth.ErrPasswordUnchanged):
+			return echo.NewHTTPError(http.StatusBadRequest, err.Error())
+		case errors.Is(err, auth.ErrUnauthenticated):
+			return echo.NewHTTPError(http.StatusUnauthorized, err.Error())
+		default:
+			return err
+		}
+	}
+
+	a.setSessionCookie(c, res.SessionToken, res.ExpiresAt)
+	return c.NoContent(http.StatusNoContent)
+}
+
 func (a *App) handleDeleteAccount(c echo.Context) error {
 	user := currentUser(c)
 	if err := a.auth.DeleteAccount(c.Request().Context(), user.ID); err != nil {

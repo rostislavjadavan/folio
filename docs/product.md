@@ -2,7 +2,7 @@
 
 ## 1. Authentication & Accounts
 
-- **Credentials:** Username + password (`POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `DELETE /api/auth/me`).
+- **Credentials:** Username + password (`POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `PATCH /api/auth/password`, `DELETE /api/auth/me`).
 - **Sign-up:** Open by default (`ALLOW_SIGNUP=true`); set `ALLOW_SIGNUP=false` to disable public registration (`POST /api/auth/signup` returns `403`, `/login` hides the registration link, and `/signup` shows a disabled notice). No email field, email verification, password reset, or SMTP dependency.
 - **Username rules:** Trimmed, case-insensitive uniqueness (`COLLATE NOCASE`), 3–32 characters (`[a-zA-Z0-9_-]`).
 - **Password rules:** 8–72 characters, hashed with `bcrypt` (`golang.org/x/crypto/bcrypt`).
@@ -75,6 +75,7 @@
 - **User settings dialog:** Opened by clicking `@username` in the sidebar footer, organized into three tabs:
   - **General:**
     - **Appearance:** Segmented **Light / Dark / System** theme preference stored per browser in `localStorage` (`kibinotes:theme`), tracking OS `prefers-color-scheme` changes live and synced to BlockNote.
+    - **Password:** Update account password (requires current password + confirmed new password of 8–72 characters); revokes all other browser sessions and rotates the current session cookie.
     - **Session:** Log out (flushes pending editor saves first).
   - **API & MCP:**
     - **Endpoints & MCP client config:** Copyable Streamable HTTP MCP URL (`/mcp`), REST API base URL (`/api`), Block JSON Schema URL (`/api/schema/blocks`), and a ready-to-paste MCP client JSON snippet.

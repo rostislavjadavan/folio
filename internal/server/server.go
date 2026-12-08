@@ -97,6 +97,7 @@ func (a *App) registerAPI() {
 
 	authed := api.Group("", a.requireAuth)
 	authed.GET("/auth/me", a.handleMe)
+	authed.PATCH("/auth/password", a.handleUpdatePassword, a.requireSession)
 	authed.DELETE("/auth/me", a.handleDeleteAccount, a.requireSession)
 	authed.GET("/schema/blocks", a.handleGetBlockSchema)
 

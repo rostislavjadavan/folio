@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Copy,
   KeyRound,
+  Lock,
   LogOut,
   Monitor,
   Moon,
@@ -67,6 +68,14 @@ export function UserSettingsDialog({
   const [activeTab, setActiveTab] = useState<SettingsTab>('general')
 
   // General tab state
+  const [changingPassword, setChangingPassword] = useState(false)
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [passwordSubmitting, setPasswordSubmitting] = useState(false)
+  const [passwordError, setPasswordError] = useState<string | null>(null)
+  const [passwordSuccess, setPasswordSuccess] = useState(false)
+
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [confirmUsername, setConfirmUsername] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -122,6 +131,12 @@ export function UserSettingsDialog({
 
   useEffect(() => {
     if (open) {
+      setChangingPassword(false)
+      setCurrentPassword('')
+      setNewPassword('')
+      setConfirmPassword('')
+      setPasswordError(null)
+      setPasswordSuccess(false)
       setConfirmingDelete(false)
       setConfirmUsername('')
       setError(null)
@@ -174,6 +189,43 @@ export function UserSettingsDialog({
       window.setTimeout(() => {
         setCopiedId((prev) => (prev === id ? null : prev))
       }, 1800)
+    }
+  }
+
+  const handleUpdatePassword = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setPasswordError(null)
+    setPasswordSuccess(false)
+
+    if (!currentPassword) {
+      setPasswordError('Enter your current password.')
+      return
+    }
+    if (newPassword.length < 8 || newPassword.length > 72) {
+      setPasswordError('New password must be between 8 and 72 characters.')
+      return
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError('New passwords do not match.')
+      return
+    }
+    if (newPassword === currentPassword) {
+      setPasswordError('New password must be different from current password.')
+      return
+    }
+
+    setPasswordSubmitting(true)
+    try {
+      await api.auth.updatePassword(currentPassword, newPassword)
+      setCurrentPassword('')
+      setNewPassword('')
+      setConfirmPassword('')
+      setChangingPassword(false)
+      setPasswordSuccess(true)
+    } catch (err) {
+      setPasswordError(err instanceof Error ? err.message : 'Failed to update password')
+    } finally {
+      setPasswordSubmitting(false)
     }
   }
 
@@ -388,6 +440,133 @@ export function UserSettingsDialog({
                 )
               })}
             </div>
+          </section>
+
+          {/* Password */}
+          <section className="space-y-3 border-t pt-5">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h3 className="text-sm font-medium">Password</h3>
+                <p className="text-xs text-muted-foreground">
+                  Update your account password. Other active sessions will be signed out.
+                </p>
+              </div>
+              {!changingPassword && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setChangingPassword(true)
+                    setCurrentPassword('')
+                    setNewPassword('')
+                    setConfirmPassword('')
+                    setPasswordError(null)
+                    setPasswordSuccess(false)
+                  }}
+                  className="shrink-0"
+                >
+                  <Lock className="h-3.5 w-3.5" />
+                  Change password
+                </Button>
+              )}
+            </div>
+
+            {passwordSuccess && !changingPassword && (
+              <p className="flex items-center gap-1.5 text-xs text-green-600 dark:text-green-400">
+                <Check className="h-3.5 w-3.5" />
+                Password updated. Other sessions have been signed out.
+              </p>
+            )}
+
+            {changingPassword && (
+              <form
+                onSubmit={handleUpdatePassword}
+                className="space-y-3 rounded-md border bg-muted/20 p-4"
+              >
+                <input
+                  type="text"
+                  autoComplete="username"
+                  value={user.username}
+                  readOnly
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className="hidden"
+                />
+                <div className="space-y-1.5">
+                  <label htmlFor="current-password" className="text-xs font-medium">
+                    Current password
+                  </label>
+                  <Input
+                    id="current-password"
+                    type="password"
+                    autoComplete="current-password"
+                    autoFocus
+                    required
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    placeholder="••••••••"
+                  />
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <label htmlFor="new-password" className="text-xs font-medium">
+                      New password
+                    </label>
+                    <Input
+                      id="new-password"
+                      type="password"
+                      autoComplete="new-password"
+                      required
+                      minLength={8}
+                      maxLength={72}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="8–72 characters"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label htmlFor="confirm-new-password" className="text-xs font-medium">
+                      Confirm new password
+                    </label>
+                    <Input
+                      id="confirm-new-password"
+                      type="password"
+                      autoComplete="new-password"
+                      required
+                      minLength={8}
+                      maxLength={72}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Repeat new password"
+                    />
+                  </div>
+                </div>
+
+                {passwordError && <p className="text-xs text-destructive">{passwordError}</p>}
+
+                <div className="flex justify-end gap-2 pt-1">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={passwordSubmitting}
+                    onClick={() => {
+                      setChangingPassword(false)
+                      setCurrentPassword('')
+                      setNewPassword('')
+                      setConfirmPassword('')
+                      setPasswordError(null)
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit" size="sm" disabled={passwordSubmitting}>
+                    {passwordSubmitting ? 'Updating…' : 'Update password'}
+                  </Button>
+                </div>
+              </form>
+            )}
           </section>
 
           {/* Session / Logout */}
