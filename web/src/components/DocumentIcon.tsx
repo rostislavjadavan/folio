@@ -447,7 +447,7 @@ export function DocumentIcon({
   return <Fallback className={cn('h-3.5 w-3.5 shrink-0 text-muted-foreground', className)} />
 }
 
-const PAGE_SIZE = 98
+const PAGE_SIZE = 176
 
 interface IconPickerProps {
   value?: string
@@ -558,7 +558,7 @@ export function IconPicker({ value, onSelect, children }: IconPickerProps) {
         <div
           role="dialog"
           aria-label="Choose document icon"
-          className="absolute left-0 top-full z-40 mt-1.5 w-[336px] max-w-[calc(100vw-2rem)] rounded-lg border bg-popover text-popover-foreground shadow-lg"
+          className="absolute left-0 top-full z-40 mt-1.5 w-[408px] max-w-[calc(100vw-2rem)] rounded-lg border bg-popover text-popover-foreground shadow-lg"
         >
           {/* Tabs */}
           <div className="flex items-center justify-between border-b px-2 pt-1.5">
@@ -684,7 +684,7 @@ export function IconPicker({ value, onSelect, children }: IconPickerProps) {
           )}
 
           {/* Grid */}
-          <div ref={gridRef} className="max-h-64 overflow-y-auto p-2">
+          <div ref={gridRef} className="max-h-80 overflow-y-auto p-1.5">
             {loading ? (
               <div className="flex items-center justify-center gap-2 py-10 text-xs text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -696,7 +696,7 @@ export function IconPicker({ value, onSelect, children }: IconPickerProps) {
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-7 gap-1">
+                <div className="grid grid-cols-11 gap-0.5">
                   {visible.map((entry) => {
                     const isSelected =
                       parsedValue?.collection === entry.collection &&
@@ -710,7 +710,7 @@ export function IconPicker({ value, onSelect, children }: IconPickerProps) {
                           aria-label={entry.label}
                           onClick={() => pick(entry)}
                           className={cn(
-                            'flex h-10 w-10 items-center justify-center rounded-md text-[22px] leading-none transition-colors hover:bg-accent cursor-pointer',
+                            'flex h-8 w-8 items-center justify-center rounded-md text-[20px] leading-none transition-colors hover:bg-accent cursor-pointer',
                             isSelected && 'bg-accent ring-2 ring-ring',
                           )}
                           style={{ fontFamily: EMOJI_FONT_FAMILY }}
@@ -730,7 +730,7 @@ export function IconPicker({ value, onSelect, children }: IconPickerProps) {
                         aria-label={entry.label}
                         onClick={() => pick(entry)}
                         className={cn(
-                          'flex h-10 w-10 items-center justify-center rounded-md transition-colors hover:bg-accent cursor-pointer',
+                          'flex h-8 w-8 items-center justify-center rounded-md transition-colors hover:bg-accent cursor-pointer',
                           isSelected && 'bg-accent ring-2 ring-ring',
                         )}
                       >

@@ -145,3 +145,92 @@ func TestApplyMutationLifecycle(t *testing.T) {
 		t.Fatalf("expected ErrBlockNotFound, got %v", err)
 	}
 }
+
+func TestNormalizeAndMutateMultiColumnBlocks(t *testing.T) {
+	raw := `[
+		{
+			"id": "cols-1",
+			"type": "columnList",
+			"props": {},
+			"children": [
+				{
+					"id": "col-a",
+					"type": "column",
+					"props": {"width": 1},
+					"children": [
+						{"type": "paragraph", "content": [{"type": "text", "text": "Left column"}]}
+					]
+				},
+				{
+					"id": "col-b",
+					"type": "column",
+					"props": {"width": 1},
+					"children": [
+						{"type": "paragraph", "content": [{"type": "text", "text": "Right column"}]}
+					]
+				}
+			]
+		}
+	]`
+
+	normalized, plainText, err := Normalize([]byte(raw))
+	if err != nil {
+		t.Fatalf("Normalize columns: %v", err)
+	}
+	if !strings.Contains(plainText, "Left column") || !strings.Contains(plainText, "Right column") {
+		t.Fatalf("expected column text in %q", plainText)
+	}
+
+	updated, updatedText, err := ApplyMutation(normalized, Mutation{
+		Action:    "insert",
+		BlockID:   "col-b",
+		Placement: "inside",
+		Block:     json.RawMessage(`{"type":"bulletListItem","content":[{"type":"text","text":"Added item"}]}`),
+	})
+	if err != nil {
+		t.Fatalf("insert into column: %v", err)
+	}
+	if !strings.Contains(updatedText, "Added item") || !strings.Contains(updatedText, "Left column") {
+		t.Fatalf("expected inserted column item in %q", updatedText)
+	}
+	if !strings.Contains(updated, `"type":"columnList"`) {
+		t.Fatalf("expected columnList preserved in %s", updated)
+	}
+}
+
+func TestNormalizeAndMutateCalloutBlock(t *testing.T) {
+	raw := `[
+		{
+			"id": "callout-1",
+			"type": "callout",
+			"props": {"backgroundColor": "blue"},
+			"children": [
+				{"type": "paragraph", "content": [{"type": "text", "text": "Important notice"}]}
+			]
+		}
+	]`
+
+	normalized, plainText, err := Normalize([]byte(raw))
+	if err != nil {
+		t.Fatalf("Normalize callout: %v", err)
+	}
+	if !strings.Contains(plainText, "Important notice") {
+		t.Fatalf("expected callout text in %q", plainText)
+	}
+
+	updated, updatedText, err := ApplyMutation(normalized, Mutation{
+		Action:    "insert",
+		BlockID:   "callout-1",
+		Placement: "inside",
+		Block:     json.RawMessage(`{"type":"paragraph","content":[{"type":"text","text":"Second line"}]}`),
+	})
+	if err != nil {
+		t.Fatalf("insert into callout: %v", err)
+	}
+	if !strings.Contains(updatedText, "Important notice") || !strings.Contains(updatedText, "Second line") {
+		t.Fatalf("expected callout children in %q", updatedText)
+	}
+	if !strings.Contains(updated, `"backgroundColor":"blue"`) {
+		t.Fatalf("expected callout backgroundColor preserved in %s", updated)
+	}
+}

@@ -1,13 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   DndContext,
   DragOverlay,
   PointerSensor,
+  pointerWithin,
   useDraggable,
   useDroppable,
   useSensor,
   useSensors,
+  type CollisionDetection,
   type DragEndEvent,
+  type DragMoveEvent,
+  type DragOverEvent,
   type DragStartEvent,
 } from '@dnd-kit/core'
 import {
@@ -34,15 +38,51 @@ interface DocumentTreeProps {
 
 type DropKind = 'before' | 'inside' | 'after'
 
-function parseDropId(id: string): { kind: DropKind; targetId: string } | null {
-  const idx = id.indexOf(':')
-  if (idx === -1) return null
-  const kind = id.slice(0, idx)
-  const targetId = id.slice(idx + 1)
-  if ((kind === 'before' || kind === 'inside' || kind === 'after') && targetId) {
-    return { kind, targetId }
+interface DropTarget {
+  targetId: string
+  kind: DropKind
+}
+
+// Pointer-first collision detection with small vertical gap snapping so moving
+// smoothly across tree rows never loses the drop indicator between rows.
+const treeCollisionDetection: CollisionDetection = (args) => {
+  const pointerHits = pointerWithin(args)
+  if (pointerHits.length > 0) {
+    return pointerHits
   }
-  return null
+  const { pointerCoordinates, droppableContainers, droppableRects } = args
+  if (!pointerCoordinates) return []
+
+  let bestId: (typeof droppableContainers)[number]['id'] | null = null
+  let bestContainer: (typeof droppableContainers)[number] | null = null
+  let bestDist = 20 // max vertical gap snap in px
+
+  for (const container of droppableContainers) {
+    if (container.disabled) continue
+    const rect = droppableRects.get(container.id)
+    if (!rect) continue
+    if (
+      pointerCoordinates.x < rect.left - 24 ||
+      pointerCoordinates.x > rect.right + 24
+    ) {
+      continue
+    }
+    const dist =
+      pointerCoordinates.y < rect.top
+        ? rect.top - pointerCoordinates.y
+        : pointerCoordinates.y > rect.bottom
+          ? pointerCoordinates.y - rect.bottom
+          : 0
+    if (dist < bestDist) {
+      bestDist = dist
+      bestId = container.id
+      bestContainer = container
+    }
+  }
+
+  return bestId && bestContainer
+    ? [{ id: bestId, data: { droppableContainer: bestContainer, value: bestDist } }]
+    : []
 }
 
 function loadExpanded(workspaceId: string): Record<string, boolean> {
@@ -67,8 +107,12 @@ export function DocumentTree({
     loadExpanded(workspaceId),
   )
   const [draggingId, setDraggingId] = useState<string | null>(null)
+  const [dropTarget, setDropTarget] = useState<DropTarget | null>(null)
   const [pendingDelete, setPendingDelete] = useState<DocumentTreeItem | null>(null)
   const lastRevealedDocRef = useRef<string | null>(null)
+  const pointerYRef = useRef<number | null>(null)
+  const dropTargetRef = useRef<DropTarget | null>(null)
+  const autoExpandTimerRef = useRef<number | null>(null)
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -173,38 +217,166 @@ export function DocumentTree({
     })
   }
 
-  const ensureExpanded = (docId: string) => {
-    setExpanded((prev) => {
-      if (prev[docId] === true) return prev
-      const next = { ...prev, [docId]: true }
-      try {
-        window.localStorage.setItem(`kibinotes:expanded:${workspaceId}`, JSON.stringify(next))
-      } catch {
-        // ignore
+  const ensureExpanded = useCallback(
+    (docId: string) => {
+      setExpanded((prev) => {
+        if (prev[docId] === true) return prev
+        const next = { ...prev, [docId]: true }
+        try {
+          window.localStorage.setItem(`kibinotes:expanded:${workspaceId}`, JSON.stringify(next))
+        } catch {
+          // ignore
+        }
+        return next
+      })
+    },
+    [workspaceId],
+  )
+
+  // Track live viewport pointer Y in capture phase while dragging so pointerYRef
+  // is always updated before dnd-kit's PointerSensor fires onDragMove/onDragOver.
+  useEffect(() => {
+    if (!draggingId) {
+      pointerYRef.current = null
+      return
+    }
+    const onPointerMove = (e: PointerEvent) => {
+      pointerYRef.current = e.clientY
+    }
+    window.addEventListener('pointermove', onPointerMove, { capture: true, passive: true })
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove, { capture: true })
+    }
+  }, [draggingId])
+
+  // Auto-expand a collapsed folder if the user hovers inside it for 600ms while dragging.
+  useEffect(() => {
+    if (autoExpandTimerRef.current !== null) {
+      window.clearTimeout(autoExpandTimerRef.current)
+      autoExpandTimerRef.current = null
+    }
+    if (!draggingId || !dropTarget || dropTarget.kind !== 'inside') return
+    const targetNode = byId.get(dropTarget.targetId)
+    if (!targetNode) return
+    const kids = childrenByParent.get(targetNode.id) ?? []
+    const isExpanded = expanded[targetNode.id] ?? targetNode.isRoot
+    if (kids.length > 0 && !isExpanded) {
+      autoExpandTimerRef.current = window.setTimeout(() => {
+        ensureExpanded(targetNode.id)
+      }, 600)
+    }
+    return () => {
+      if (autoExpandTimerRef.current !== null) {
+        window.clearTimeout(autoExpandTimerRef.current)
+        autoExpandTimerRef.current = null
+      }
+    }
+  }, [draggingId, dropTarget, byId, childrenByParent, expanded, ensureExpanded])
+
+  const computeDropTarget = useCallback(
+    (activeId: string, overId: string | null): DropTarget | null => {
+      if (!overId || !activeId) return null
+      const target = byId.get(overId)
+      if (!target || target.id === activeId || blockedDropIds.has(target.id)) return null
+
+      const rowEl = document.querySelector(
+        `[data-tree-doc-id="${CSS.escape(target.id)}"]`,
+      ) as HTMLElement | null
+      const rect = rowEl?.getBoundingClientRect()
+      const pointerY = pointerYRef.current
+
+      const kids = childrenByParent.get(target.id) ?? []
+      const isExpanded = expanded[target.id] ?? target.isRoot
+
+      if (!rect || pointerY === null) {
+        return { targetId: target.id, kind: 'inside' }
+      }
+
+      const ratio = (pointerY - rect.top) / Math.max(rect.height, 1)
+
+      if (target.isRoot) {
+        // Bottom edge of root inserts as first child when root is expanded with children.
+        if (ratio > 0.72 && isExpanded && kids.length > 0) {
+          const firstChild = kids[0]
+          if (!blockedDropIds.has(firstChild.id)) {
+            return { targetId: firstChild.id, kind: 'before' }
+          }
+          return null
+        }
+        return { targetId: target.id, kind: 'inside' }
+      }
+
+      if (ratio < 0.28) {
+        return { targetId: target.id, kind: 'before' }
+      }
+
+      if (ratio > 0.72) {
+        // If expanded with visible children, dropping at the bottom edge of the parent
+        // lands between the parent and its first child (position 0 inside parent).
+        if (isExpanded && kids.length > 0) {
+          const firstChild = kids[0]
+          if (!blockedDropIds.has(firstChild.id)) {
+            return { targetId: firstChild.id, kind: 'before' }
+          }
+          return null
+        }
+        return { targetId: target.id, kind: 'after' }
+      }
+
+      return { targetId: target.id, kind: 'inside' }
+    },
+    [byId, blockedDropIds, childrenByParent, expanded],
+  )
+
+  const updateDropTarget = useCallback((next: DropTarget | null) => {
+    dropTargetRef.current = next
+    setDropTarget((prev) => {
+      if (prev?.targetId === next?.targetId && prev?.kind === next?.kind) {
+        return prev
       }
       return next
     })
-  }
+  }, [])
 
   const handleDragStart = (event: DragStartEvent) => {
+    const ev = event.activatorEvent
+    if (ev && 'clientY' in ev && typeof ev.clientY === 'number') {
+      pointerYRef.current = ev.clientY
+    }
     setDraggingId(String(event.active.id))
+    updateDropTarget(null)
+  }
+
+  const handleDragOver = (event: DragOverEvent) => {
+    const overId = event.over ? String(event.over.id) : null
+    updateDropTarget(computeDropTarget(String(event.active.id), overId))
+  }
+
+  const handleDragMove = (event: DragMoveEvent) => {
+    const overId = event.over ? String(event.over.id) : null
+    updateDropTarget(computeDropTarget(String(event.active.id), overId))
+  }
+
+  const handleDragCancel = () => {
+    setDraggingId(null)
+    updateDropTarget(null)
   }
 
   const handleDragEnd = (event: DragEndEvent) => {
     const activeId = String(event.active.id)
     const overId = event.over ? String(event.over.id) : null
+    const resolved = dropTargetRef.current ?? computeDropTarget(activeId, overId)
     setDraggingId(null)
+    updateDropTarget(null)
 
-    if (!overId) return
-    const parsed = parseDropId(overId)
-    if (!parsed) return
+    if (!resolved) return
 
     const dragged = byId.get(activeId)
-    const target = byId.get(parsed.targetId)
+    const target = byId.get(resolved.targetId)
     if (!dragged || !target || dragged.isRoot) return
     if (blockedDropIds.has(target.id)) return
 
-    if (parsed.kind === 'inside') {
+    if (resolved.kind === 'inside') {
       const targetKids = (childrenByParent.get(target.id) ?? []).filter(
         (c) => c.id !== dragged.id,
       )
@@ -215,12 +387,18 @@ export function DocumentTree({
 
     // Reorder before or after target within target.parentId.
     if (!target.parentId) return
-    const siblingsWithoutDragged = (childrenByParent.get(target.parentId) ?? []).filter(
-      (c) => c.id !== dragged.id,
-    )
+    const currentSiblings = childrenByParent.get(target.parentId) ?? []
+    const siblingsWithoutDragged = currentSiblings.filter((c) => c.id !== dragged.id)
     const targetIdx = siblingsWithoutDragged.findIndex((c) => c.id === target.id)
     if (targetIdx === -1) return
-    const position = parsed.kind === 'before' ? targetIdx : targetIdx + 1
+    const position = resolved.kind === 'before' ? targetIdx : targetIdx + 1
+
+    // Skip no-op drop when already in the exact same parent & position.
+    if (dragged.parentId === target.parentId) {
+      const currentIdx = currentSiblings.findIndex((c) => c.id === dragged.id)
+      if (currentIdx === position) return
+    }
+
     onMove(dragged.id, target.parentId, position)
   }
 
@@ -237,9 +415,12 @@ export function DocumentTree({
     <>
       <DndContext
         sensors={sensors}
+        collisionDetection={treeCollisionDetection}
         onDragStart={handleDragStart}
+        onDragOver={handleDragOver}
+        onDragMove={handleDragMove}
         onDragEnd={handleDragEnd}
-        onDragCancel={() => setDraggingId(null)}
+        onDragCancel={handleDragCancel}
       >
         <div className="space-y-0.5 px-2 pb-6">
           <TreeNode
@@ -249,6 +430,7 @@ export function DocumentTree({
             expanded={expanded}
             activeDocId={activeDocId}
             draggingId={draggingId}
+            dropTarget={dropTarget}
             blockedDropIds={blockedDropIds}
             onToggle={toggleExpand}
             onSelect={onSelect}
@@ -269,7 +451,7 @@ export function DocumentTree({
 
         <DragOverlay dropAnimation={null}>
           {draggingItem ? (
-            <div className="flex items-center gap-1.5 rounded-md border bg-popover px-2.5 py-1.5 text-sm font-medium text-popover-foreground shadow-md">
+            <div className="pointer-events-none flex items-center gap-1.5 rounded-md border bg-popover/75 px-2.5 py-1.5 text-sm font-medium text-popover-foreground opacity-60 shadow-md">
               <DocumentIcon icon={draggingItem.icon} isRoot={draggingItem.isRoot} />
               <span className="max-w-[180px] truncate">{draggingItem.title}</span>
             </div>
@@ -317,6 +499,7 @@ interface TreeNodeProps {
   expanded: Record<string, boolean>
   activeDocId?: string
   draggingId: string | null
+  dropTarget: DropTarget | null
   blockedDropIds: Set<string>
   onToggle: (node: DocumentTreeItem) => void
   onSelect: (id: string) => void
@@ -331,6 +514,7 @@ function TreeNode({
   expanded,
   activeDocId,
   draggingId,
+  dropTarget,
   blockedDropIds,
   onToggle,
   onSelect,
@@ -349,40 +533,24 @@ function TreeNode({
     disabled: node.isRoot,
   })
 
-  const { setNodeRef: setInsideRef, isOver: isOverInside } = useDroppable({
-    id: `inside:${node.id}`,
+  const { setNodeRef: setDropRef } = useDroppable({
+    id: node.id,
     disabled: isBlocked,
   })
 
-  const { setNodeRef: setBeforeRef, isOver: isOverBefore } = useDroppable({
-    id: `before:${node.id}`,
-    disabled: node.isRoot || isBlocked,
-  })
-
-  const { setNodeRef: setAfterRef, isOver: isOverAfter } = useDroppable({
-    id: `after:${node.id}`,
-    disabled: node.isRoot || isBlocked,
-  })
+  const isTarget = Boolean(draggingId) && !isBlocked && dropTarget?.targetId === node.id
+  const isOverBefore = isTarget && dropTarget?.kind === 'before'
+  const isOverInside = isTarget && dropTarget?.kind === 'inside'
+  const isOverAfter = isTarget && dropTarget?.kind === 'after'
 
   const paddingLeft = 6 + depth * 12
 
   return (
     <div className={cn(isDragging && 'opacity-40')}>
-      {!node.isRoot && (
-        <div
-          ref={setBeforeRef}
-          style={{ marginLeft: paddingLeft }}
-          className={cn(
-            'h-1.5 -my-0.5 rounded-full transition-colors',
-            isOverBefore && draggingId ? 'bg-blue-500' : 'bg-transparent',
-          )}
-        />
-      )}
-
       <div
         ref={(el) => {
           setDragRef(el)
-          setInsideRef(el)
+          setDropRef(el)
         }}
         data-tree-doc-id={node.id}
         style={{ paddingLeft }}
@@ -391,9 +559,18 @@ function TreeNode({
           isActive
             ? 'bg-accent/90 font-medium text-foreground'
             : 'text-foreground/78 hover:bg-accent/55 hover:text-foreground',
-          isOverInside && draggingId && !isBlocked && 'ring-2 ring-blue-500/80 bg-blue-500/10',
+          isOverInside && 'bg-blue-500/12 ring-2 ring-inset ring-blue-500/80',
         )}
       >
+        {isOverBefore && (
+          <div
+            style={{ left: paddingLeft, right: 6 }}
+            className="pointer-events-none absolute top-0 z-20 flex -translate-y-1/2 items-center"
+          >
+            <span className="-ml-1 h-2 w-2 shrink-0 rounded-full border-2 border-blue-500 bg-background" />
+            <span className="h-[2px] flex-1 rounded-full bg-blue-500" />
+          </div>
+        )}
         {hasChildren ? (
           <button
             type="button"
@@ -464,6 +641,16 @@ function TreeNode({
             </button>
           )}
         </div>
+
+        {isOverAfter && (
+          <div
+            style={{ left: paddingLeft, right: 6 }}
+            className="pointer-events-none absolute bottom-0 z-20 flex translate-y-1/2 items-center"
+          >
+            <span className="-ml-1 h-2 w-2 shrink-0 rounded-full border-2 border-blue-500 bg-background" />
+            <span className="h-[2px] flex-1 rounded-full bg-blue-500" />
+          </div>
+        )}
       </div>
 
       {hasChildren && isExpanded && (
@@ -477,6 +664,7 @@ function TreeNode({
               expanded={expanded}
               activeDocId={activeDocId}
               draggingId={draggingId}
+              dropTarget={dropTarget}
               blockedDropIds={blockedDropIds}
               onToggle={onToggle}
               onSelect={onSelect}
@@ -485,17 +673,6 @@ function TreeNode({
             />
           ))}
         </div>
-      )}
-
-      {!node.isRoot && (
-        <div
-          ref={setAfterRef}
-          style={{ marginLeft: paddingLeft }}
-          className={cn(
-            'h-1.5 -my-0.5 rounded-full transition-colors',
-            isOverAfter && draggingId ? 'bg-blue-500' : 'bg-transparent',
-          )}
-        />
       )}
     </div>
   )

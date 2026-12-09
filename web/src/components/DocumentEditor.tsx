@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link2, SmilePlus } from 'lucide-react'
-import { filterSuggestionItems } from '@blocknote/core'
+import { Link2, RectangleHorizontal, SmilePlus } from 'lucide-react'
+import { filterSuggestionItems, insertOrUpdateBlockForSlashMenu } from '@blocknote/core'
+import { en as coreEn } from '@blocknote/core/locales'
 import {
   getDefaultReactSlashMenuItems,
   SuggestionMenuController,
@@ -9,6 +10,11 @@ import {
 } from '@blocknote/react'
 import { BlockNoteView } from '@blocknote/shadcn'
 import { syntaxHighlighter } from '@blocknote/code-block'
+import {
+  getMultiColumnSlashMenuItems,
+  locales as multiColumnLocales,
+  multiColumnDropCursor,
+} from '@blocknote/xl-multi-column'
 import { api, type DocumentDetail, type DocumentTreeItem } from '@/api/client'
 import { extractPlainText, kibinotesSchema, parseInitialBlocks } from '@/lib/blocks'
 import type { Theme } from '@/hooks/useTheme'
@@ -57,6 +63,23 @@ export function DocumentEditor({
     schema: kibinotesSchema,
     initialContent,
     extensions: [syntaxHighlighter],
+    dropCursor: multiColumnDropCursor,
+    dictionary: {
+      ...coreEn,
+      multi_column: {
+        ...multiColumnLocales.en,
+        slash_menu: {
+          two_columns: {
+            ...multiColumnLocales.en.slash_menu.two_columns,
+            aliases: ['columns', '2col', '2 columns', 'two', 'row', 'split'],
+          },
+          three_columns: {
+            ...multiColumnLocales.en.slash_menu.three_columns,
+            aliases: ['columns', '3col', '3 columns', 'three', 'row', 'split'],
+          },
+        },
+      },
+    },
   })
 
   const pendingRef = useRef<{
@@ -220,6 +243,21 @@ export function DocumentEditor({
   const getSlashMenuItems = useCallback(
     async (query: string): Promise<DefaultReactSuggestionItem[]> => {
       const defaults = getDefaultReactSlashMenuItems(editor)
+      const multiColumnItems = getMultiColumnSlashMenuItems(editor)
+      const calloutItem: DefaultReactSuggestionItem = {
+        title: 'Callout',
+        subtext: 'Highlighted box with selectable background color',
+        aliases: ['callout', 'box', 'card', 'highlight', 'note', 'panel', 'banner', 'bg'],
+        group: 'Basic blocks',
+        icon: <RectangleHorizontal size={18} />,
+        onItemClick: () => {
+          insertOrUpdateBlockForSlashMenu(editor, {
+            type: 'callout',
+            props: { backgroundColor: 'gray' },
+            children: [{ type: 'paragraph' }],
+          })
+        },
+      }
       const linkToPageItem: DefaultReactSuggestionItem = {
         title: 'Link to page',
         subtext: 'Insert an internal link with page icon or custom text',
@@ -230,7 +268,10 @@ export function DocumentEditor({
           setPageLinkPickerOpen(true)
         },
       }
-      return filterSuggestionItems([...defaults, linkToPageItem], query)
+      return filterSuggestionItems(
+        [...defaults, calloutItem, ...multiColumnItems, linkToPageItem],
+        query,
+      )
     },
     [editor],
   )

@@ -125,7 +125,7 @@ func SchemaDocument() map[string]any {
 					},
 					"type": map[string]any{
 						"type":        "string",
-						"description": "BlockNote block type. Built-in kibinotes types: paragraph, heading, bulletListItem, numberedListItem, checkListItem, toggleListItem, codeBlock, quote, divider, table. Custom block types are also preserved.",
+						"description": "BlockNote block type. Built-in kibinotes types: paragraph, heading, bulletListItem, numberedListItem, checkListItem, toggleListItem, codeBlock, quote, divider, table, callout, columnList, column. Custom block types are also preserved.",
 						"examples": []string{
 							"paragraph",
 							"heading",
@@ -137,11 +137,14 @@ func SchemaDocument() map[string]any {
 							"quote",
 							"divider",
 							"table",
+							"callout",
+							"columnList",
+							"column",
 						},
 					},
 					"props": map[string]any{
 						"type":        "object",
-						"description": "Type-specific properties (e.g. heading: {level: 1|2|3}, checkListItem: {checked: true|false}, codeBlock: {language: 'bash'}, numberedListItem: {start: 1}, common: {textColor, backgroundColor, textAlignment}).",
+						"description": "Type-specific properties (e.g. heading: {level: 1|2|3}, checkListItem: {checked: true|false}, codeBlock: {language: 'bash'}, numberedListItem: {start: 1}, callout: {backgroundColor: 'gray'|'default'|'brown'|'red'|'orange'|'yellow'|'green'|'blue'|'purple'|'pink'}, column: {width: 1}, common: {textColor, backgroundColor, textAlignment}).",
 						"additionalProperties": true,
 					},
 					"content": map[string]any{

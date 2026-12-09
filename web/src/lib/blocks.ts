@@ -6,6 +6,8 @@ import {
   type PartialBlock,
 } from '@blocknote/core'
 import { codeBlockOptions } from '@blocknote/code-block'
+import { withMultiColumn } from '@blocknote/xl-multi-column'
+import { CalloutBlock } from '@/components/CalloutBlock'
 import { PageLinkInline } from '@/components/PageLinkInline'
 
 const {
@@ -16,16 +18,19 @@ const {
   ...nonMediaBlockSpecs
 } = defaultBlockSpecs
 
-export const kibinotesSchema = BlockNoteSchema.create({
-  blockSpecs: {
-    ...nonMediaBlockSpecs,
-    codeBlock: createCodeBlockSpec(codeBlockOptions),
-  },
-  inlineContentSpecs: {
-    ...defaultInlineContentSpecs,
-    pageLink: PageLinkInline,
-  },
-})
+export const kibinotesSchema = withMultiColumn(
+  BlockNoteSchema.create({
+    blockSpecs: {
+      ...nonMediaBlockSpecs,
+      codeBlock: createCodeBlockSpec(codeBlockOptions),
+      callout: CalloutBlock(),
+    },
+    inlineContentSpecs: {
+      ...defaultInlineContentSpecs,
+      pageLink: PageLinkInline,
+    },
+  }),
+)
 
 export type KibinotesPartialBlock = PartialBlock<
   typeof kibinotesSchema.blockSchema,

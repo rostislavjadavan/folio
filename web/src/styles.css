@@ -573,6 +573,124 @@
 }
 
 /* ==========================================================================
+   Multi-Column Layouts (@blocknote/xl-multi-column)
+   ========================================================================== */
+
+.kibinotes-editor .bn-block-column-list {
+  margin: 0.25rem 0;
+}
+
+.kibinotes-editor .bn-block-column {
+  min-width: 0;
+  padding: 6px 14px 6px 22px;
+}
+
+.kibinotes-editor .bn-block-column:first-child {
+  padding-left: 0;
+}
+
+.kibinotes-editor .bn-block-column:last-child {
+  padding-right: 0;
+}
+
+.kibinotes-editor .bn-block-column > .bn-block-outer:first-child {
+  margin-top: 0 !important;
+}
+
+.kibinotes-editor .bn-editor[contenteditable="true"] .bn-column-list-hovered > .bn-block-column:not(:last-child) {
+  box-shadow: 2px 0 color-mix(in oklch, var(--border) 90%, transparent);
+}
+
+.kibinotes-editor .bn-editor[contenteditable="true"] .bn-column-list-hovered > .bn-block-column.bn-column-resize-border {
+  box-shadow: 3px 0 color-mix(in oklch, var(--muted-foreground) 55%, transparent);
+}
+
+@media (max-width: 640px) {
+  .kibinotes-editor .bn-block-column-list {
+    flex-direction: column;
+  }
+
+  .kibinotes-editor .bn-block-column {
+    flex-grow: 1 !important;
+    padding: 6px 0;
+  }
+}
+
+/* ==========================================================================
+   Callout Container Block (Icon-less, Selectable Background)
+   ========================================================================== */
+
+.kibinotes-editor .bn-block-outer:has(> .kibinotes-callout),
+.kibinotes-editor .bn-block-outer:has(> .bn-react-node-view-renderer > .kibinotes-callout) {
+  margin: 0.65rem 0;
+}
+
+.kibinotes-editor .kibinotes-callout {
+  background-color: var(--bn-colors-highlights-gray-background);
+  border: 1px solid color-mix(in oklch, var(--border) 75%, transparent);
+}
+
+.kibinotes-editor .kibinotes-callout[data-background-color="default"] {
+  background-color: transparent;
+  border-color: var(--border);
+}
+
+.kibinotes-editor .kibinotes-callout[data-background-color="gray"] {
+  background-color: var(--bn-colors-highlights-gray-background);
+  border-color: color-mix(in srgb, var(--bn-colors-highlights-gray-text) 18%, transparent);
+}
+
+.kibinotes-editor .kibinotes-callout[data-background-color="brown"] {
+  background-color: var(--bn-colors-highlights-brown-background);
+  border-color: color-mix(in srgb, var(--bn-colors-highlights-brown-text) 20%, transparent);
+}
+
+.kibinotes-editor .kibinotes-callout[data-background-color="red"] {
+  background-color: var(--bn-colors-highlights-red-background);
+  border-color: color-mix(in srgb, var(--bn-colors-highlights-red-text) 22%, transparent);
+}
+
+.kibinotes-editor .kibinotes-callout[data-background-color="orange"] {
+  background-color: var(--bn-colors-highlights-orange-background);
+  border-color: color-mix(in srgb, var(--bn-colors-highlights-orange-text) 22%, transparent);
+}
+
+.kibinotes-editor .kibinotes-callout[data-background-color="yellow"] {
+  background-color: var(--bn-colors-highlights-yellow-background);
+  border-color: color-mix(in srgb, var(--bn-colors-highlights-yellow-text) 22%, transparent);
+}
+
+.kibinotes-editor .kibinotes-callout[data-background-color="green"] {
+  background-color: var(--bn-colors-highlights-green-background);
+  border-color: color-mix(in srgb, var(--bn-colors-highlights-green-text) 22%, transparent);
+}
+
+.kibinotes-editor .kibinotes-callout[data-background-color="blue"] {
+  background-color: var(--bn-colors-highlights-blue-background);
+  border-color: color-mix(in srgb, var(--bn-colors-highlights-blue-text) 22%, transparent);
+}
+
+.kibinotes-editor .kibinotes-callout[data-background-color="purple"] {
+  background-color: var(--bn-colors-highlights-purple-background);
+  border-color: color-mix(in srgb, var(--bn-colors-highlights-purple-text) 22%, transparent);
+}
+
+.kibinotes-editor .kibinotes-callout[data-background-color="pink"] {
+  background-color: var(--bn-colors-highlights-pink-background);
+  border-color: color-mix(in srgb, var(--bn-colors-highlights-pink-text) 22%, transparent);
+}
+
+.kibinotes-editor .kibinotes-callout-slot > .bn-block-outer:first-child,
+.kibinotes-editor .kibinotes-callout-slot > div > .bn-block-outer:first-child {
+  margin-top: 0 !important;
+}
+
+.kibinotes-editor .kibinotes-callout-slot > .bn-block-outer:last-child,
+.kibinotes-editor .kibinotes-callout-slot > div > .bn-block-outer:last-child {
+  margin-bottom: 0 !important;
+}
+
+/* ==========================================================================
    Placeholders, Side Menu & Floating Menus
    ========================================================================== */
 

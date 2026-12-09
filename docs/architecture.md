@@ -43,7 +43,7 @@ Bootstrapped from `../mosaic-stack-starter`, kibinotes keeps a self-contained si
 
 - **Core:** React 19, TypeScript, Vite 8 (`web/src/`).
 - **Styling & UI:** Tailwind CSS v4 (`@tailwindcss/vite`), self-hosted variable fonts (`@fontsource-variable/inter` with optical sizing and true italics + `@fontsource-variable/jetbrains-mono`), shadcn/ui theme tokens and primitives (`components/ui/button.tsx`, `input.tsx`, `dialog.tsx` rendered via `createPortal(..., document.body)` so modals always overlay the full viewport), and `lucide-react` UI icons.
-- **Block Editor:** `@blocknote/core`, `@blocknote/react`, `@blocknote/shadcn`, and `@blocknote/code-block` (Shiki), configured with a custom `kibinotesSchema` in `web/src/lib/blocks.ts` that omits media blocks (`image`, `video`, `audio`, `file`).
+- **Block Editor:** `@blocknote/core`, `@blocknote/react`, `@blocknote/shadcn`, `@blocknote/code-block` (Shiki), and `@blocknote/xl-multi-column` (`columnList`/`column` layouts, side-drop cursor, and 2/3-column slash commands), configured with a custom `kibinotesSchema` in `web/src/lib/blocks.ts` that omits media blocks (`image`, `video`, `audio`, `file`).
 - **Offline Icon System (`web/src/components/DocumentIcon.tsx`):** Native Unicode emojis (`emoji:<hex-codepoints>`, lazily loaded picker data from `unicode-emoji-json` + `emojilib`) plus `@iconify/react/offline` (`addCollection`, zero external CDN requests) with dynamic `import()` code-splitting for:
   - `@iconify-json/fluent-emoji-flat`
   - `@iconify-json/lucide`
