@@ -16,7 +16,7 @@
 
 - Users can own multiple personal workspaces (no sharing or invitations in v1).
 - **Switcher & Settings:** Users switch or create workspaces from the sidebar header dropdown. A unified **Workspace settings** dialog manages:
-  - **Icon & badge color:** Pick any icon from the 3-tab offline Iconify picker or switch back to a letter badge (**Use letter**), paired with 11 background color swatches (plus a transparent `none` option when using an icon). Default-colored Simple (Lucide) icons inherit contrasting badge foreground color.
+  - **Icon & badge color:** Pick any icon from the 4-tab offline icon picker or switch back to a letter badge (**Use letter**), paired with 11 background color swatches (plus a transparent `none` option when using an icon). Default-colored Simple (Lucide) icons inherit contrasting badge foreground color.
   - **Rename:** Update the workspace name (1–80 characters).
   - **Delete:** Inline 2-step confirmation. Deleting a user's last remaining workspace is blocked (`400`). Deleting a workspace cascades to all its documents and FTS entries.
 - **Single-root invariant:** Creating a workspace always creates its single root document (`is_root = 1`, `parent_id = NULL`) in the same transaction.
@@ -48,10 +48,11 @@
 
 ## 4. Document Editor, Icons & Persistence
 
-- **Title & Icon:** Auto-wrapping page title above the BlockNote editor (aligned flush with the document icon and content column, with hover-revealed **Add icon** when unset), paired with a 3-tab searchable offline icon picker:
-  1. **Fluent** — Microsoft Fluent flat color emoji (`fluent:*`, skin-tone duplicates filtered out).
-  2. **Simple** — Lucide vector icons (`lucide:*[:color]`) with 8 color swatches (Default, Gray, Red, Orange, Yellow, Green, Blue, Purple).
-  3. **Tech** — Colored computer hardware/networking/infrastructure icons from Streamline Ultimate Color (`streamline:*`, with search aliases for `motherboard`, `cpu`, `ram`, `ssd`, `hdd`, `ethernet`, `rj45`, `lan`, `firewall`, `ups`, `nas`) followed by SVG brand/software logos (`logos:*`).
+- **Title & Icon:** Auto-wrapping page title above the BlockNote editor (aligned flush with the document icon and content column, with hover-revealed **Add icon** when unset), paired with a 4-tab searchable offline icon picker:
+  1. **Emoji** — Classic native Unicode emojis (`emoji:<hex-codepoints>`) organized by standard Unicode categories with keyword search (`unicode-emoji-json` + `emojilib`) and synchronous native emoji rendering.
+  2. **Fluent** — Microsoft Fluent flat color emoji (`fluent:*`, skin-tone duplicates filtered out).
+  3. **Simple** — Lucide vector icons (`lucide:*[:color]`) with 8 color swatches (Default, Gray, Red, Orange, Yellow, Green, Blue, Purple).
+  4. **Tech** — Colored computer hardware/networking/infrastructure icons from Streamline Ultimate Color (`streamline:*`, with search aliases for `motherboard`, `cpu`, `ram`, `ssd`, `hdd`, `ethernet`, `rj45`, `lan`, `firewall`, `ups`, `nas`) followed by SVG brand/software logos (`logos:*`).
   - Title and icon updates sync live to the sidebar tree, breadcrumbs, quick search, and browser `<title>`.
 - **Block Editor:** [BlockNote](https://github.com/TypeCellOS/BlockNote) via `@blocknote/shadcn` + `@blocknote/code-block` (Shiki syntax highlighting), styled with an editorial Notion/Capacities-inspired reading canvas (`max-w-[900px]` centered container with balanced horizontal gutters, self-hosted `Inter Variable` optical-sizing sans with true italics and `JetBrains Mono Variable` monospace, warm paper light & graphite dark palettes, and calibrated heading scale).
   - **Enabled blocks (v1):** Paragraphs, headings (H1–H6 scaled cleanly beneath the page title), bullet/numbered/check lists (custom checkboxes and subtle nesting guides), blockquotes, subtle theme-aware code blocks (soft light surface with `github-light` Shiki tokens in light mode, warm graphite surface with `github-dark` tokens in dark mode, scaled to `0.825rem`), tables (aligned header tint and subtle borders), dividers, and inline formatting (bold, italic, underline, strikethrough, bordered inline code pills, themed links with pointer cursor; internal `/w/...` links navigate in-place via the SPA router while external links open in a new tab).

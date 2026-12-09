@@ -4,14 +4,16 @@ import type { IconifyJSON } from '@iconify/types'
 import { FileText, Home, Loader2, Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-export type IconCollectionId = 'fluent' | 'lucide' | 'streamline' | 'logos'
-export type IconTabId = 'fluent' | 'lucide' | 'tech'
+export type IconCollectionId = 'emoji' | 'fluent' | 'lucide' | 'streamline' | 'logos'
+export type IconTabId = 'emoji' | 'fluent' | 'lucide' | 'tech'
 
 export interface IconEntry {
   collection: IconCollectionId
   name: string
   label: string
   searchKey: string
+  emoji?: string
+  group?: string
 }
 
 interface IconTabMeta {
@@ -22,6 +24,12 @@ interface IconTabMeta {
 }
 
 const ICON_TABS: IconTabMeta[] = [
+  {
+    id: 'emoji',
+    label: 'Emoji',
+    collections: ['emoji'],
+    placeholder: 'Search emojis (e.g. rocket, fire, folder, heart)…',
+  },
   {
     id: 'fluent',
     label: 'Fluent',
@@ -42,7 +50,25 @@ const ICON_TABS: IconTabMeta[] = [
   },
 ]
 
-const COLLECTION_PREFIX: Record<IconCollectionId, string> = {
+const EMOJI_FONT_FAMILY =
+  "'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', sans-serif"
+
+const EMOJI_CATEGORIES = [
+  { id: 'all', label: 'All emojis', glyph: '★' },
+  { id: 'smileys_emotion', label: 'Smileys & Emotion', glyph: '😀' },
+  { id: 'people_body', label: 'People & Body', glyph: '👋' },
+  { id: 'animals_nature', label: 'Animals & Nature', glyph: '🌿' },
+  { id: 'food_drink', label: 'Food & Drink', glyph: '🍕' },
+  { id: 'travel_places', label: 'Travel & Places', glyph: '🚀' },
+  { id: 'activities', label: 'Activities', glyph: '⚽' },
+  { id: 'objects', label: 'Objects', glyph: '💡' },
+  { id: 'symbols', label: 'Symbols', glyph: '❤️' },
+  { id: 'flags', label: 'Flags', glyph: '🏁' },
+] as const
+
+type EmojiCategoryId = (typeof EMOJI_CATEGORIES)[number]['id']
+
+const COLLECTION_PREFIX: Record<Exclude<IconCollectionId, 'emoji'>, string> = {
   fluent: 'fluent-emoji-flat',
   lucide: 'lucide',
   streamline: 'streamline-ultimate-color',
@@ -118,7 +144,81 @@ function formatKebabLabel(name: string): string {
     .join(' ')
 }
 
-function loadCollectionModule(id: IconCollectionId): Promise<{ default: IconifyJSON }> {
+function formatEmojiLabel(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ')
+}
+
+export function emojiToCodepoints(emoji: string): string {
+  return Array.from(emoji)
+    .map((ch) => ch.codePointAt(0)!.toString(16))
+    .join('-')
+}
+
+const CODEPOINTS_RE = /^[0-9a-f]+(?:-[0-9a-f]+)*$/i
+
+export function codepointsToEmoji(codepoints: string): string | null {
+  if (!CODEPOINTS_RE.test(codepoints)) return null
+  const nums = codepoints.split('-').map((hex) => Number.parseInt(hex, 16))
+  if (nums.length === 0 || nums.some((n) => !Number.isFinite(n) || n < 0 || n > 0x10ffff)) {
+    return null
+  }
+  try {
+    return String.fromCodePoint(...nums)
+  } catch {
+    return null
+  }
+}
+
+interface UnicodeEmojiGroup {
+  name: string
+  slug: string
+  emojis: Array<{
+    emoji: string
+    name: string
+    slug: string
+  }>
+}
+
+async function loadEmojiEntries(): Promise<IconEntry[]> {
+  const [groupsMod, keywordsMod] = await Promise.all([
+    import('unicode-emoji-json/data-by-group.json'),
+    import('emojilib'),
+  ])
+  const groups = groupsMod.default as UnicodeEmojiGroup[]
+  const keywordsMap = keywordsMod.default as Record<string, string[]>
+  const entries: IconEntry[] = []
+
+  for (const group of groups) {
+    for (const item of group.emojis) {
+      const keywords = keywordsMap[item.emoji] ?? []
+      const label = formatEmojiLabel(item.name)
+      const searchParts = [
+        item.emoji,
+        item.name.toLowerCase(),
+        item.slug.replace(/_/g, ' '),
+        group.name.toLowerCase(),
+        ...keywords.map((k) => k.toLowerCase().replace(/_/g, ' ')),
+      ]
+      entries.push({
+        collection: 'emoji',
+        name: emojiToCodepoints(item.emoji),
+        emoji: item.emoji,
+        group: group.slug,
+        label,
+        searchKey: searchParts.join(' '),
+      })
+    }
+  }
+  return entries
+}
+
+function loadCollectionModule(
+  id: Exclude<IconCollectionId, 'emoji'>,
+): Promise<{ default: IconifyJSON }> {
   switch (id) {
     case 'fluent':
       return import('@iconify-json/fluent-emoji-flat/icons.json') as Promise<{ default: IconifyJSON }>
@@ -138,41 +238,47 @@ export function ensureCollectionLoaded(id: IconCollectionId): Promise<IconEntry[
   const inFlight = loadingPromises.get(id)
   if (inFlight) return inFlight
 
-  const promise = loadCollectionModule(id)
-    .then((mod) => {
-      const data = mod.default
-      addCollection(data)
-      const names = Object.keys(data.icons)
-      const entries: IconEntry[] = []
+  const promise = (
+    id === 'emoji'
+      ? loadEmojiEntries()
+      : loadCollectionModule(id).then((mod) => {
+          const data = mod.default
+          addCollection(data)
+          const names = Object.keys(data.icons)
+          const entries: IconEntry[] = []
 
-      for (const name of names) {
-        if (id === 'fluent' && SKIN_TONE_SUFFIX_RE.test(name)) {
-          continue
-        }
-        if (id === 'streamline' && !STREAMLINE_TECH_RE.test(name)) {
-          continue
-        }
-        const label = formatKebabLabel(name)
-        const aliases = SEARCH_ALIASES[name] ?? ''
-        entries.push({
-          collection: id,
-          name,
-          label,
-          searchKey: `${name.toLowerCase()} ${label.toLowerCase()} ${aliases}`.trim(),
+          for (const name of names) {
+            if (id === 'fluent' && SKIN_TONE_SUFFIX_RE.test(name)) {
+              continue
+            }
+            if (id === 'streamline' && !STREAMLINE_TECH_RE.test(name)) {
+              continue
+            }
+            const label = formatKebabLabel(name)
+            const aliases = SEARCH_ALIASES[name] ?? ''
+            entries.push({
+              collection: id,
+              name,
+              label,
+              searchKey: `${name.toLowerCase()} ${label.toLowerCase()} ${aliases}`.trim(),
+            })
+          }
+
+          if (id === 'logos') {
+            entries.sort((a, b) => {
+              const aIcon = a.name.endsWith('-icon') ? 0 : 1
+              const bIcon = b.name.endsWith('-icon') ? 0 : 1
+              if (aIcon !== bIcon) return aIcon - bIcon
+              return a.label.localeCompare(b.label)
+            })
+          } else {
+            entries.sort((a, b) => a.label.localeCompare(b.label))
+          }
+
+          return entries
         })
-      }
-
-      if (id === 'logos') {
-        entries.sort((a, b) => {
-          const aIcon = a.name.endsWith('-icon') ? 0 : 1
-          const bIcon = b.name.endsWith('-icon') ? 0 : 1
-          if (aIcon !== bIcon) return aIcon - bIcon
-          return a.label.localeCompare(b.label)
-        })
-      } else {
-        entries.sort((a, b) => a.label.localeCompare(b.label))
-      }
-
+  )
+    .then((entries) => {
       loadedCollections.set(id, entries)
       loadingPromises.delete(id)
       notifyListeners()
@@ -231,6 +337,9 @@ export function parseDocumentIcon(raw?: string | null): ParsedIcon | null {
   const parts = raw.split(':')
   if (parts.length < 2) return null
   const [collection, name, color] = parts
+  if (collection === 'emoji' && name && codepointsToEmoji(name) !== null) {
+    return { collection: 'emoji', name }
+  }
   if (
     (collection === 'fluent' ||
       collection === 'lucide' ||
@@ -248,9 +357,10 @@ export function parseDocumentIcon(raw?: string | null): ParsedIcon | null {
 }
 
 function tabForCollection(collection?: IconCollectionId): IconTabId {
+  if (collection === 'fluent') return 'fluent'
   if (collection === 'lucide') return 'lucide'
   if (collection === 'streamline' || collection === 'logos') return 'tech'
-  return 'fluent'
+  return 'emoji'
 }
 
 export function formatDocumentIcon(
@@ -283,12 +393,39 @@ export function DocumentIcon({
 }: DocumentIconProps) {
   const parsed = parseDocumentIcon(icon)
   const collectionIds = useMemo(
-    () => (parsed ? [parsed.collection] : []),
+    () => (parsed && parsed.collection !== 'emoji' ? [parsed.collection] : []),
     [parsed?.collection],
   )
   const { entries } = useCollections(collectionIds)
 
-  if (parsed && entries) {
+  if (parsed?.collection === 'emoji') {
+    const glyph = codepointsToEmoji(parsed.name)
+    if (glyph) {
+      return (
+        <span
+          role="img"
+          aria-hidden="true"
+          style={{ containerType: 'size' }}
+          className={cn(
+            'inline-flex h-4 w-4 shrink-0 items-center justify-center select-none',
+            className,
+          )}
+        >
+          <span
+            style={{
+              fontSize: '86cqh',
+              lineHeight: 1,
+              fontFamily: EMOJI_FONT_FAMILY,
+            }}
+          >
+            {glyph}
+          </span>
+        </span>
+      )
+    }
+  }
+
+  if (parsed && parsed.collection !== 'emoji' && entries) {
     const fullName = `${COLLECTION_PREFIX[parsed.collection]}:${parsed.name}`
     const colorClass =
       parsed.collection === 'lucide'
@@ -323,11 +460,13 @@ export function IconPicker({ value, onSelect, children }: IconPickerProps) {
   const [open, setOpen] = useState(false)
   const [activeTab, setActiveTab] = useState<IconTabId>(tabForCollection(parsedValue?.collection))
   const [simpleColor, setSimpleColor] = useState<SimpleColorId>(parsedValue?.color ?? 'default')
+  const [emojiCategory, setEmojiCategory] = useState<EmojiCategoryId>('all')
   const [query, setQuery] = useState('')
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
 
   const containerRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const gridRef = useRef<HTMLDivElement>(null)
 
   const activeMeta = ICON_TABS.find((s) => s.id === activeTab) ?? ICON_TABS[0]
   const activeCollections = useMemo(
@@ -342,7 +481,10 @@ export function IconPicker({ value, onSelect, children }: IconPickerProps) {
     if (current) {
       setActiveTab(tabForCollection(current.collection))
       if (current.color) setSimpleColor(current.color)
+    } else {
+      setActiveTab('emoji')
     }
+    setEmojiCategory('all')
     setQuery('')
     setVisibleCount(PAGE_SIZE)
     window.setTimeout(() => inputRef.current?.focus(), 0)
@@ -369,7 +511,8 @@ export function IconPicker({ value, onSelect, children }: IconPickerProps) {
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE)
-  }, [activeTab, query])
+    if (gridRef.current) gridRef.current.scrollTop = 0
+  }, [activeTab, emojiCategory, query])
 
   const filtered = useMemo(() => {
     if (!entries) return []
@@ -378,11 +521,16 @@ export function IconPicker({ value, onSelect, children }: IconPickerProps) {
       .toLowerCase()
       .split(/\s+/)
       .filter(Boolean)
-    if (terms.length === 0) return entries
+    if (terms.length === 0) {
+      if (activeTab === 'emoji' && emojiCategory !== 'all') {
+        return entries.filter((entry) => entry.group === emojiCategory)
+      }
+      return entries
+    }
     return entries.filter((entry) =>
       terms.every((term) => entry.searchKey.includes(term)),
     )
-  }, [entries, query])
+  }, [entries, activeTab, emojiCategory, query])
 
   const visible = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount])
 
@@ -414,7 +562,7 @@ export function IconPicker({ value, onSelect, children }: IconPickerProps) {
         >
           {/* Tabs */}
           <div className="flex items-center justify-between border-b px-2 pt-1.5">
-            <div role="tablist" className="flex items-center gap-1">
+            <div role="tablist" className="flex items-center gap-0.5">
               {ICON_TABS.map((tab) => {
                 const isActive = tab.id === activeTab
                 return (
@@ -428,7 +576,7 @@ export function IconPicker({ value, onSelect, children }: IconPickerProps) {
                       inputRef.current?.focus()
                     }}
                     className={cn(
-                      'border-b-2 px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                      'border-b-2 px-2 py-1.5 text-xs font-medium transition-colors cursor-pointer',
                       isActive
                         ? 'border-foreground text-foreground'
                         : 'border-transparent text-muted-foreground hover:text-foreground',
@@ -477,6 +625,39 @@ export function IconPicker({ value, onSelect, children }: IconPickerProps) {
             )}
           </div>
 
+          {/* Category filter bar for Emoji tab */}
+          {activeTab === 'emoji' && !query.trim() && (
+            <div
+              role="radiogroup"
+              aria-label="Emoji categories"
+              className="flex items-center justify-between border-b px-2 py-1.5"
+            >
+              {EMOJI_CATEGORIES.map((cat) => {
+                const selected = emojiCategory === cat.id
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    title={cat.label}
+                    aria-label={cat.label}
+                    onClick={() => setEmojiCategory(cat.id)}
+                    className={cn(
+                      'flex h-7 w-7 items-center justify-center rounded-md text-sm transition-colors cursor-pointer',
+                      selected
+                        ? 'bg-accent text-foreground ring-1 ring-ring/40'
+                        : 'text-muted-foreground opacity-75 hover:bg-accent/60 hover:opacity-100',
+                    )}
+                    style={cat.id !== 'all' ? { fontFamily: EMOJI_FONT_FAMILY } : undefined}
+                  >
+                    {cat.glyph}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+
           {/* Color swatches for Simple (Lucide) tab */}
           {activeTab === 'lucide' && (
             <div className="flex items-center justify-between border-b px-3 py-1.5">
@@ -503,7 +684,7 @@ export function IconPicker({ value, onSelect, children }: IconPickerProps) {
           )}
 
           {/* Grid */}
-          <div className="max-h-64 overflow-y-auto p-2">
+          <div ref={gridRef} className="max-h-64 overflow-y-auto p-2">
             {loading ? (
               <div className="flex items-center justify-center gap-2 py-10 text-xs text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -520,6 +701,24 @@ export function IconPicker({ value, onSelect, children }: IconPickerProps) {
                     const isSelected =
                       parsedValue?.collection === entry.collection &&
                       parsedValue.name === entry.name
+                    if (entry.collection === 'emoji') {
+                      return (
+                        <button
+                          key={`emoji:${entry.name}`}
+                          type="button"
+                          title={entry.label}
+                          aria-label={entry.label}
+                          onClick={() => pick(entry)}
+                          className={cn(
+                            'flex h-10 w-10 items-center justify-center rounded-md text-[22px] leading-none transition-colors hover:bg-accent cursor-pointer',
+                            isSelected && 'bg-accent ring-2 ring-ring',
+                          )}
+                          style={{ fontFamily: EMOJI_FONT_FAMILY }}
+                        >
+                          {entry.emoji}
+                        </button>
+                      )
+                    }
                     const iconId = `${COLLECTION_PREFIX[entry.collection]}:${entry.name}`
                     const colorClass =
                       entry.collection === 'lucide' ? COLOR_CLASS_MAP[simpleColor] : ''
