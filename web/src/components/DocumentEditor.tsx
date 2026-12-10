@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link2, RectangleHorizontal, SmilePlus } from 'lucide-react'
+import { Link2, ListTree, RectangleHorizontal, SmilePlus } from 'lucide-react'
 import { filterSuggestionItems, insertOrUpdateBlockForSlashMenu } from '@blocknote/core'
 import { en as coreEn } from '@blocknote/core/locales'
 import {
@@ -38,6 +38,7 @@ interface DocumentEditorProps {
   onRegisterFlush: (flush: () => Promise<void>) => void
   onNavigateInternal: (path: string) => void
   onNavigateDoc: (docId: string) => void
+  onCreateChild: (parentId: string) => void
 }
 
 export function DocumentEditor({
@@ -51,6 +52,7 @@ export function DocumentEditor({
   onRegisterFlush,
   onNavigateInternal,
   onNavigateDoc,
+  onCreateChild,
 }: DocumentEditorProps) {
   const [title, setTitle] = useState(doc.title)
   const [icon, setIcon] = useState(doc.icon)
@@ -236,8 +238,14 @@ export function DocumentEditor({
   )
 
   const pageLinkContextValue = useMemo(
-    () => ({ treeById, onNavigateDoc }),
-    [treeById, onNavigateDoc],
+    () => ({
+      currentDocId: doc.id,
+      treeItems,
+      treeById,
+      onNavigateDoc,
+      onCreateChild,
+    }),
+    [doc.id, treeItems, treeById, onNavigateDoc, onCreateChild],
   )
 
   const getSlashMenuItems = useCallback(
@@ -268,8 +276,25 @@ export function DocumentEditor({
           setPageLinkPickerOpen(true)
         },
       }
+      const childPagesItem: DefaultReactSuggestionItem = {
+        title: 'Child pages',
+        subtext: 'Live list of subpages with optional source page & background',
+        aliases: ['subpages', 'children', 'childpages', 'child', 'pages', 'index', 'toc'],
+        group: 'Navigation',
+        icon: <ListTree size={18} />,
+        onItemClick: () => {
+          insertOrUpdateBlockForSlashMenu(editor, {
+            type: 'childPages',
+            props: {
+              sourceDocId: '',
+              backgroundColor: 'transparent',
+              excludedDocIds: '',
+            },
+          })
+        },
+      }
       return filterSuggestionItems(
-        [...defaults, calloutItem, ...multiColumnItems, linkToPageItem],
+        [...defaults, calloutItem, ...multiColumnItems, linkToPageItem, childPagesItem],
         query,
       )
     },

@@ -5,6 +5,7 @@ import { Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { DocumentIcon } from '@/components/DocumentIcon'
+import { filterAndRankPages } from '@/lib/pageSearch'
 import { cn } from '@/lib/utils'
 
 export interface PageLinkSelection {
@@ -40,37 +41,10 @@ export function PageLinkPickerModal({
     [treeItems],
   )
 
-  const getPath = (docId: string): string => {
-    const parts: string[] = []
-    let cur = byId.get(docId)
-    let guard = 0
-    while (cur?.parentId && guard < 32) {
-      const parent = byId.get(cur.parentId)
-      if (!parent) break
-      parts.unshift(parent.title || 'Untitled')
-      cur = parent
-      guard++
-    }
-    return parts.join(' / ')
-  }
-
-  const candidates = useMemo(() => {
-    const terms = query
-      .trim()
-      .toLowerCase()
-      .split(/\s+/)
-      .filter(Boolean)
-
-    return treeItems
-      .filter((item) => item.id !== currentDocId)
-      .map((item) => {
-        const path = getPath(item.id)
-        const searchKey = `${item.title} ${path}`.toLowerCase()
-        return { item, path, searchKey }
-      })
-      .filter(({ searchKey }) => terms.every((t) => searchKey.includes(t)))
-      .sort((a, b) => a.item.title.localeCompare(b.item.title))
-  }, [treeItems, currentDocId, query, byId])
+  const candidates = useMemo(
+    () => filterAndRankPages(treeItems, byId, query, currentDocId),
+    [treeItems, currentDocId, query, byId],
+  )
 
   useEffect(() => {
     if (open) {
@@ -85,12 +59,8 @@ export function PageLinkPickerModal({
 
   useEffect(() => {
     if (!open) return
-    if (candidates.length === 0) {
-      setSelectedId(null)
-    } else if (!selectedId || !candidates.some((c) => c.item.id === selectedId)) {
-      setSelectedId(candidates[0].item.id)
-    }
-  }, [open, candidates, selectedId])
+    setSelectedId(candidates[0]?.item.id ?? null)
+  }, [open, query, candidates])
 
   const selectedItem = selectedId ? byId.get(selectedId) ?? null : null
 

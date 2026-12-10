@@ -624,6 +624,9 @@ export function WorkspacePage({
               onNavigateDoc={(targetDocId) => {
                 void navigateToDoc(workspaceId, targetDocId)
               }}
+              onCreateChild={(parentId) => {
+                void handleCreateChild(parentId)
+              }}
             />
           ) : (
             <div className="mx-auto w-full max-w-[900px] px-6 py-16 text-sm text-muted-foreground sm:px-14 md:px-20">

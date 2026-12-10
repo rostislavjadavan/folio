@@ -234,3 +234,52 @@ func TestNormalizeAndMutateCalloutBlock(t *testing.T) {
 		t.Fatalf("expected callout backgroundColor preserved in %s", updated)
 	}
 }
+
+func TestNormalizeAndMutateChildPagesBlock(t *testing.T) {
+	raw := `[
+		{
+			"id": "children-1",
+			"type": "childPages",
+			"props": {
+				"sourceDocId": "doc-parent",
+				"backgroundColor": "transparent",
+				"excludedDocIds": "doc-hidden-1,doc-hidden-2"
+			}
+		}
+	]`
+
+	normalized, plainText, err := Normalize([]byte(raw))
+	if err != nil {
+		t.Fatalf("Normalize childPages: %v", err)
+	}
+	if plainText != "" {
+		t.Fatalf("expected empty plainText for childPages block, got %q", plainText)
+	}
+	if !strings.Contains(normalized, `"type":"childPages"`) ||
+		!strings.Contains(normalized, `"sourceDocId":"doc-parent"`) ||
+		!strings.Contains(normalized, `"excludedDocIds":"doc-hidden-1,doc-hidden-2"`) {
+		t.Fatalf("expected childPages props preserved in %s", normalized)
+	}
+
+	updated, updatedText, err := ApplyMutation(normalized, Mutation{
+		Action:  "update",
+		BlockID: "children-1",
+		Block: json.RawMessage(`{
+			"type": "childPages",
+			"props": {
+				"sourceDocId": "",
+				"backgroundColor": "gray",
+				"excludedDocIds": ""
+			}
+		}`),
+	})
+	if err != nil {
+		t.Fatalf("update childPages: %v", err)
+	}
+	if updatedText != "" {
+		t.Fatalf("expected empty plainText after update, got %q", updatedText)
+	}
+	if !strings.Contains(updated, `"backgroundColor":"gray"`) {
+		t.Fatalf("expected updated backgroundColor in %s", updated)
+	}
+}

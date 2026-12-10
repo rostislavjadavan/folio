@@ -9,13 +9,19 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 export interface PageLinkContextValue {
+  currentDocId: string
+  treeItems: DocumentTreeItem[]
   treeById: Map<string, DocumentTreeItem>
   onNavigateDoc: (docId: string) => void
+  onCreateChild: (parentId: string) => void
 }
 
 export const PageLinkContext = createContext<PageLinkContextValue>({
+  currentDocId: '',
+  treeItems: [],
   treeById: new Map(),
   onNavigateDoc: () => {},
+  onCreateChild: () => {},
 })
 
 export const PageLinkInline = createReactInlineContentSpec(
@@ -70,7 +76,7 @@ export const PageLinkInline = createReactInlineContentSpec(
           <span
             contentEditable={false}
             data-page-link-id={docId}
-            className="group/pagelink inline-flex items-center align-baseline"
+            className="group/pagelink relative inline-flex max-w-full items-start align-baseline"
           >
             <button
               type="button"
@@ -87,20 +93,22 @@ export const PageLinkInline = createReactInlineContentSpec(
                   : `Open ${target?.title || displayTitle}`
               }
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-[5px] px-1.5 py-[1px] text-[0.94em] font-medium transition-colors align-baseline',
+                'inline-flex max-w-full items-start gap-1.5 rounded-[5px] px-1.5 py-[1px] text-left text-[0.94em] leading-[1.45] font-medium transition-colors align-baseline',
                 missing
                   ? 'cursor-not-allowed bg-muted/60 text-muted-foreground line-through'
                   : 'cursor-pointer bg-muted/75 text-foreground hover:bg-accent',
               )}
             >
               {showIcon && (
-                <DocumentIcon
-                  icon={target?.icon}
-                  isRoot={target?.isRoot}
-                  className="size-3.5 shrink-0"
-                />
+                <span className="inline-flex h-[1.45em] shrink-0 items-center">
+                  <DocumentIcon
+                    icon={target?.icon}
+                    isRoot={target?.isRoot}
+                    className="size-3.5 shrink-0"
+                  />
+                </span>
               )}
-              <span className="underline decoration-foreground/25 underline-offset-[3px] transition-colors group-hover/pagelink:decoration-foreground/55">
+              <span className="min-w-0 break-words underline decoration-foreground/25 underline-offset-[3px] transition-colors group-hover/pagelink:decoration-foreground/55">
                 {displayTitle}
               </span>
             </button>
@@ -109,7 +117,7 @@ export const PageLinkInline = createReactInlineContentSpec(
               onClick={openEdit}
               title="Customize link text or icon"
               aria-label={`Edit link to ${displayTitle}`}
-              className="inline-flex h-5 w-0 overflow-hidden items-center justify-center rounded text-muted-foreground opacity-0 pointer-events-none transition-all duration-150 hover:bg-accent hover:text-foreground group-hover/pagelink:ml-0.5 group-hover/pagelink:w-5 group-hover/pagelink:opacity-100 group-hover/pagelink:pointer-events-auto focus-visible:ml-0.5 focus-visible:w-5 focus-visible:opacity-100 focus-visible:pointer-events-auto cursor-pointer"
+              className="absolute right-0.5 top-[1px] z-10 inline-flex h-5 w-5 items-center justify-center rounded-[4px] bg-popover/95 text-muted-foreground shadow-xs ring-1 ring-border/70 opacity-0 pointer-events-none transition-opacity duration-150 hover:bg-accent hover:text-foreground group-hover/pagelink:opacity-100 group-hover/pagelink:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto cursor-pointer"
             >
               <Pencil className="size-3 shrink-0" />
             </button>

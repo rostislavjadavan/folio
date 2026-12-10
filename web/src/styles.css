@@ -691,6 +691,88 @@
 }
 
 /* ==========================================================================
+   Child Pages Block (Fit-Content Live Subpage List)
+   ========================================================================== */
+
+.kibinotes-editor .bn-block-outer:has(> .bn-block > .bn-block-content[data-content-type="childPages"]),
+.kibinotes-editor .bn-block-outer:has(> .bn-block > .bn-react-node-view-renderer > .bn-block-content[data-content-type="childPages"]) {
+  margin: 0.4rem 0;
+  background-color: transparent !important;
+}
+
+.kibinotes-editor .bn-block:has(> .bn-block-content[data-content-type="childPages"]),
+.kibinotes-editor .bn-block:has(> .bn-react-node-view-renderer > .bn-block-content[data-content-type="childPages"]),
+.kibinotes-editor .bn-react-node-view-renderer:has(> .bn-block-content[data-content-type="childPages"]),
+.kibinotes-editor .bn-block-content[data-content-type="childPages"] {
+  background-color: transparent !important;
+}
+
+.kibinotes-editor .bn-block-content[data-content-type="childPages"] {
+  padding: 0;
+}
+
+.kibinotes-editor .kibinotes-child-pages {
+  background-color: transparent;
+  border: 1px solid transparent;
+}
+
+.kibinotes-editor .kibinotes-child-pages[data-background-color="transparent"] {
+  background-color: transparent;
+  border-color: transparent;
+  border-width: 0;
+}
+
+.kibinotes-editor .kibinotes-child-pages[data-background-color="default"] {
+  background-color: transparent;
+  border-color: var(--border);
+}
+
+.kibinotes-editor .kibinotes-child-pages[data-background-color="gray"] {
+  background-color: var(--bn-colors-highlights-gray-background);
+  border-color: color-mix(in srgb, var(--bn-colors-highlights-gray-text) 18%, transparent);
+}
+
+.kibinotes-editor .kibinotes-child-pages[data-background-color="brown"] {
+  background-color: var(--bn-colors-highlights-brown-background);
+  border-color: color-mix(in srgb, var(--bn-colors-highlights-brown-text) 20%, transparent);
+}
+
+.kibinotes-editor .kibinotes-child-pages[data-background-color="red"] {
+  background-color: var(--bn-colors-highlights-red-background);
+  border-color: color-mix(in srgb, var(--bn-colors-highlights-red-text) 22%, transparent);
+}
+
+.kibinotes-editor .kibinotes-child-pages[data-background-color="orange"] {
+  background-color: var(--bn-colors-highlights-orange-background);
+  border-color: color-mix(in srgb, var(--bn-colors-highlights-orange-text) 22%, transparent);
+}
+
+.kibinotes-editor .kibinotes-child-pages[data-background-color="yellow"] {
+  background-color: var(--bn-colors-highlights-yellow-background);
+  border-color: color-mix(in srgb, var(--bn-colors-highlights-yellow-text) 22%, transparent);
+}
+
+.kibinotes-editor .kibinotes-child-pages[data-background-color="green"] {
+  background-color: var(--bn-colors-highlights-green-background);
+  border-color: color-mix(in srgb, var(--bn-colors-highlights-green-text) 22%, transparent);
+}
+
+.kibinotes-editor .kibinotes-child-pages[data-background-color="blue"] {
+  background-color: var(--bn-colors-highlights-blue-background);
+  border-color: color-mix(in srgb, var(--bn-colors-highlights-blue-text) 22%, transparent);
+}
+
+.kibinotes-editor .kibinotes-child-pages[data-background-color="purple"] {
+  background-color: var(--bn-colors-highlights-purple-background);
+  border-color: color-mix(in srgb, var(--bn-colors-highlights-purple-text) 22%, transparent);
+}
+
+.kibinotes-editor .kibinotes-child-pages[data-background-color="pink"] {
+  background-color: var(--bn-colors-highlights-pink-background);
+  border-color: color-mix(in srgb, var(--bn-colors-highlights-pink-text) 22%, transparent);
+}
+
+/* ==========================================================================
    Placeholders, Side Menu & Floating Menus
    ========================================================================== */
 
